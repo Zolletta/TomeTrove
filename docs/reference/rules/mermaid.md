@@ -1,6 +1,6 @@
-# Mermaid diagram style
+# Mermaid rules
 
-This page is the canonical reference for styling Mermaid diagrams in TomeTrove documentation. For general formatting rules, see [Documentation style](documentation.md).
+This page is the canonical reference for styling Mermaid diagrams in TomeTrove documentation. For general formatting rules, see [Documentation rules](documentation.md).
 
 ## Box styling
 

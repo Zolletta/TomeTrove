@@ -1,6 +1,6 @@
-# Documentation style
+# Documentation rules
 
-This page is the canonical reference for how to write and structure documentation in TomeTrove. For coding conventions, see [Coding style](coding.md); for the Cloudflare runtime, see [Cloudflare Workers](cloudflare-workers.md).
+This page is the canonical reference for how to write and structure documentation in TomeTrove. For the other rules, see the [rules index](index.md).
 
 ## Framework
 
@@ -13,7 +13,7 @@ TomeTrove documentation follows the [Diátaxis framework](https://diataxis.fr/).
 | Reference     | `docs/reference/`   | Information-oriented, technical description of the machinery | Users who need to look something up |
 | Explanation   | `docs/explanation/` | Understanding-oriented, clarification and rationale          | Readers who want to understand why  |
 
-If a page does not fit a quadrant, it probably belongs in `docs/contributor/` (meta-instructions for people working on TomeTrove, not product documentation). For a worked example of the framework in action, see the [ontology explanation](../explanation/ontology/index.md) (Explanation) and the [ontology reference](../reference/ontology/index.md) (Reference).
+If a page does not fit a quadrant, it probably belongs in `docs/contributor/` or `docs/reference/rules/` (meta-instructions for people working on TomeTrove, not product documentation). For a worked example of the framework in action, see the [ontology explanation](../../explanation/ontology/index.md) (Explanation) and the [ontology reference](../ontology/index.md) (Reference).
 
 ## Formatting rules
 
@@ -28,8 +28,8 @@ Every new page must be added to `docs/mkdocs.yml` under the correct quadrant sec
 
 ## ADRs
 
-Architecture Decision Records live in `docs/explanation/adr/` and are numbered sequentially. Once an ADR is accepted, its number is never reused. If an ADR is deleted, subsequent ADRs are renumbered and all cross-references updated. See the [ADR index](../explanation/adr/index.md) for the current list.
+Architecture Decision Records live in `docs/explanation/adr/` and are numbered sequentially. An ADR records only an architecture choice: expensive to change, touching several parts of the system, with rejected alternatives. Each ADR has the sections Context, Options, Decision and Consequences, and links to the reference page that holds the details (names, columns, numbers, code). ADRs are rewritten in place when a decision changes; there are no superseded or amended ADRs, and the history stays in git. Coding conventions are rules pages, not ADRs. See the [ADR index](../../explanation/adr/index.md) for the current list.
 
 ## Cross-references
 
-Use relative Markdown links (`[text](../reference/ontology/index.md)`), not absolute paths. This keeps links working in local previews, GitHub renders, and the built site.
+Use relative Markdown links (`[text](../ontology/index.md)`), not absolute paths. This keeps links working in local previews, GitHub renders, and the built site.
