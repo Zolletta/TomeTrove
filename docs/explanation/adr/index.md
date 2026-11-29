@@ -1,62 +1,59 @@
 # Architecture Decision Records
 
-This directory holds TomeTrove's ADRs. Each ADR is a short markdown file capturing a single architectural decision — the context that forced it, the chosen option, and the consequences of living with that choice.
+This directory holds TomeTrove's ADRs. Each ADR records one architecture choice: a decision that is expensive to change, touches several parts of the system and had real alternatives. It states the context, the options considered, the decision and its consequences, and links to the reference pages that hold the details. Coding conventions are not ADRs: they live in the [rules](../../reference/rules/index.md).
 
 ## Index
 
-| ADR                                            | Title                                             | Status   |
-|------------------------------------------------|---------------------------------------------------|----------|
-| [0001](0001-typescript-as-primary-language.md) | Adopt TypeScript as the primary language          | Accepted |
-| [0002](0002-cloudflare-workers-runtime.md)     | Cloudflare Workers as the compute platform        | Accepted |
-| [0003](0003-database-choice.md)                | Database: D1 vs TiDB Cloud Starter                | Accepted |
-| [0004](0004-book-metadata-source.md)           | Book metadata source                              | Accepted |
-| [0005](0005-media-cover-storage.md)            | Media / cover image storage                       | Accepted |
-| [0006](0006-authentication-model.md)           | Authentication model                              | Accepted |
-| [0007](0007-frontend-delivery.md)              | Frontend delivery strategy                        | Accepted |
-| [0008](0008-http-routing.md)                   | HTTP routing & API structure                      | Accepted |
-| [0009](0009-schema-migrations.md)              | Schema management & migrations                    | Accepted |
-| [0010](0010-testing-strategy.md)               | Testing strategy                                  | Accepted |
-| [0011](0011-learning-path-ts-via-php.md)       | Learning approach: TypeScript via PHP parallelism | Accepted |
-| [0012](0012-method-binding-strategy.md)        | Method binding strategy                           | Accepted |
-| [0013](0013-store-integration-architecture.md) | Store integration architecture                    | Accepted |
-| [0014](0014-scheduled-price-fetching.md)       | Scheduled price fetching & background processing  | Accepted |
-| [0015](0015-alert-delivery.md)                 | Alert/notification delivery                       | Accepted |
-| [0016](0016-data-normalization.md)             | Data normalization pipeline                       | Accepted |
-| [0017](0017-public-wish-list-sharing.md)       | Public list sharing                               | Accepted |
-| [0018](0018-ontology-data-model.md)            | Book classification ontology data model           | Accepted |
-| [0019](0019-ontology-i18n.md)                  | Ontology internationalization architecture        | Accepted |
-| [0020](0020-datetime-convention.md)            | Date and time storage convention                  | Accepted |
-| [0021](0021-data-erasure-and-export.md)        | Data erasure and export                           | Accepted |
-| [0022](0022-ui-string-i18n.md)                 | UI string internationalization                    | Accepted |
-| [0023](0023-logging-and-monitoring.md)         | Logging and monitoring                            | Accepted |
-| [0024](0024-database-environments.md)          | Database environment separation                   | Accepted |
-| [0025](0025-collation-convention.md)           | Character set and collation convention            | Accepted |
+| ADR                                            | Title                                                         | Status   |
+|------------------------------------------------|---------------------------------------------------------------|----------|
+| [0001](0001-typescript-as-primary-language.md) | TypeScript (strict) as the only language                      | Accepted |
+| [0002](0002-cloudflare-workers-runtime.md)     | Cloudflare Workers runtime                                    | Accepted |
+| [0003](0003-database-choice.md)                | TiDB Cloud Starter through the HTTP driver                    | Accepted |
+| [0004](0004-book-metadata-source.md)           | Book metadata from OpenLibrary and Google Books               | Accepted |
+| [0005](0005-media-cover-storage.md)            | No book covers                                                | Accepted |
+| [0006](0006-authentication-model.md)           | GitHub OAuth in the Worker with a signed session cookie       | Accepted |
+| [0007](0007-frontend-delivery.md)              | Multi-page app with one mini-SPA per page                     | Accepted |
+| [0008](0008-http-routing.md)                   | Hono REST JSON API                                            | Accepted |
+| [0009](0009-schema-migrations.md)              | Drizzle migrations for schema and data                        | Accepted |
+| [0010](0010-testing-strategy.md)               | Vitest in the Workers runtime, Biome and tsc                  | Accepted |
+| [0011](0011-stores-worker.md)                  | One separate stores Worker                                    | Accepted |
+| [0012](0012-scheduled-price-fetching.md)       | Hourly Cron and Queue price fetching                          | Accepted |
+| [0013](0013-alert-delivery.md)                 | In-app alerts only                                            | Accepted |
+| [0014](0014-data-normalization.md)             | Pre-loaded authors and deterministic normalization            | Accepted |
+| [0015](0015-public-wish-list-sharing.md)       | Shared lists as a public subset of wishes                     | Accepted |
+| [0016](0016-ontology-data-model.md)            | Ontology with Type and Genre as fields, deeper levels as tags | Accepted |
+| [0017](0017-ontology-i18n.md)                  | One translation table for ontology labels                     | Accepted |
+| [0018](0018-data-erasure-and-export.md)        | Synchronous physical account deletion and JSON export         | Accepted |
+| [0019](0019-ui-string-i18n.md)                 | UI strings in one JSON file per language                      | Accepted |
+| [0020](0020-logging-and-monitoring.md)         | Workers Logs plus a Logging Worker                            | Accepted |
+| [0021](0021-database-environments.md)          | Staging and production schemas in one instance                | Accepted |
 
 ## Statuses
 
-- **Draft** — decision not yet taken; the ADR frames the question and options.
 - **Proposed** — a decision is written but not yet accepted.
 - **Accepted** — the decision is final and in force.
-- **Superseded** — replaced by a later ADR (links to the successor).
-- **Deprecated** — no longer relevant; no replacement.
+
+When a decision changes, its ADR is rewritten in place and stays `Accepted`; there are no superseded or amended ADRs, and the history stays in git.
 
 ## Format
 
-Each ADR follows this template:
-
-```
+```text
 # ADR NNNN: Title
 
-- Status: Draft | Proposed | Accepted | Superseded by NNNN | Deprecated
+- Status: Proposed | Accepted
 - Date: YYYY-MM-DD
 
 ## Context
 
 Why does this decision need to be made? What constraints are in play?
 
+## Options
+
+The alternatives considered, each with the reason it was chosen or rejected.
+
 ## Decision
 
-The chosen option, stated plainly. "To be decided" while in Draft.
+The chosen option, stated plainly, at the architecture level. Details go in the reference pages, linked from here.
 
 ## Consequences
 

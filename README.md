@@ -20,7 +20,7 @@ The definitive book list — track books you want, monitor prices across stores,
 | Layer    | Technology                                                             |
 |----------|------------------------------------------------------------------------|
 | Runtime  | [Cloudflare Workers](https://workers.cloudflare.com/)                  |
-| Database | [TiDB Cloud](https://tidbcloud.com/) (MySQL-compatible) via Hyperdrive |
+| Database | [TiDB Cloud](https://tidbcloud.com/) (MySQL-compatible) via the `@tidbcloud/serverless` HTTP driver |
 | ORM      | [Drizzle ORM](https://orm.drizzle.team/)                               |
 | API      | [Hono](https://hono.dev/) — REST with HATEOAS pagination               |
 | Frontend | Multi-page app with [Alpine.js](https://alpinejs.dev/)                 |
@@ -36,7 +36,7 @@ The definitive book list — track books you want, monitor prices across stores,
 
 The full documentation is at [docs.tometrove.zolletta.org](https://docs.tometrove.zolletta.org/) and covers:
 
-- **Architecture Decision Records** — 25 ADRs documenting every major design choice, from the runtime to the ontology i18n strategy.
+- **Architecture Decision Records** — 21 ADRs documenting every major architecture choice, from the runtime to the ontology i18n strategy.
 - **Data model reference** — tables, fields, types, and constraints.
 - **Book classification ontology** — the 9 Types, genre hierarchies, and modifier vocabularies.
 - **Contributor guides** — coding style, documentation style, Cloudflare Workers reference.
@@ -50,7 +50,7 @@ npx tsc --noEmit      # type check
 npx vitest            # run tests
 ```
 
-See the [contributing guide](CONTRIBUTING.md) and the [coding style](docs/contributor/coding.md) for details.
+See the [contributing guide](CONTRIBUTING.md) and the [rules](docs/reference/rules/index.md) for details.
 
 ## License
 

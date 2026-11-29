@@ -1,29 +1,26 @@
-# ADR 0001: Adopt TypeScript as the primary language
+# ADR 0001: TypeScript (strict) as the only language
 
 - Status: Accepted
-- Date: 2026-08-24
+- Date: 2026-11-29
 
 ## Context
 
-The primary development goal for TomeTrove is **learning TypeScript**. The author has ~26 years of PHP experience, some Python, and last used JavaScript ~15 years ago — but did encounter ES6 at the time, so modern syntax (arrow functions, `let`/`const`, classes, modules, template literals, destructuring, `Promise`/`async`/`await`) is not entirely foreign. The project must therefore be written in a way that exercises modern TS idioms rather than papering over them with `any`.
-
-Constraints:
-
-- The codebase must compile under `tsc --strict` (or equivalent) so the type system does real teaching work.
-- PHP-isms should be surfaced as explicit parallels, not avoided — the learning path is "TS via PHP parallelism" (see [ADR 0011](0011-learning-path-ts-via-php.md)).
-- The Cloudflare Workers runtime is the target ([ADR 0002](0002-cloudflare-workers-runtime.md)); TS is the default language there.
+The main goal of TomeTrove is learning TypeScript. The author has long PHP experience, some Python, and knows modern JavaScript syntax from ES6. The code must therefore exercise real TypeScript idioms rather than hide them behind `any`. The target runtime is Cloudflare Workers ([ADR 0002](0002-cloudflare-workers-runtime.md)), where TypeScript is the default language.
 
 ## Options
 
-1. **TypeScript (strict)** — the intended choice. Embrace types, interfaces, generics, and the structural-typing model.
-2. JavaScript — rejected; defeats the learning goal and loses Workers' default tooling story.
+1. **TypeScript in strict mode.** The type system does real teaching work, and Workers tooling (`wrangler types`) is TypeScript-native.
+2. **JavaScript.** Rejected: it defeats the learning goal and loses the typed bindings.
+3. **TypeScript with a loose configuration.** Rejected: implicit `any` and unchecked `null` hide exactly the concepts the project wants to learn.
 
 ## Decision
 
-Adopt **TypeScript in strict mode** as the sole language for TomeTrove. All source files are `.ts`; `tsc --strict` (or the project's equivalent strict config) must pass with no `any` types except where explicitly justified and documented.
+TypeScript in strict mode is the only language of the application. Every source file is `.ts`, and `tsc --noEmit` must pass. `any` is allowed only where it is explicitly justified in a comment. The coding conventions live in the [TypeScript rules](../../reference/rules/typescript.md); the PHP-to-TypeScript learning approach is described in [`CONTRIBUTING.md`](https://github.com/Zolletta/TomeTrove/blob/main/CONTRIBUTING.md).
+
+The Python tools under `assets/db/tools/` are offline data-preparation scripts, not part of the application.
 
 ## Consequences
 
-- **Positive**: the type system does real teaching work, surfacing the nominal-vs-structural distinction ([ADR 0011](0011-learning-path-ts-via-php.md)) and generics in a hands-on way; Workers' default tooling and bindings types (`wrangler types`) are TS-native; refactoring and autocomplete are meaningfully better than in plain JS.
-- **Negative**: a stricter learning curve than plain JS; some Workers examples and community snippets are in JS and must be mentally transcribed; initial velocity is slower until the type vocabulary is internalised.
-- **Neutral**: the project already ships TS scaffolding from create-cloudflare, so no tooling migration is needed.
+- **Positive**: structural typing, generics and typed bindings are learned hands-on; refactoring and autocompletion are reliable.
+- **Negative**: a steeper start than plain JavaScript; community snippets written in JavaScript must be translated.
+- **Neutral**: the create-cloudflare scaffolding is already TypeScript, so no tooling migration is needed.

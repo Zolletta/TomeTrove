@@ -56,7 +56,7 @@ A `Book` is a work, not a specific physical publication — "Hamlet" is one book
 
 Authors and curators come from the same `author` table. A book has at least one author OR at least one curator. The relationship is ordered (first author is primary). This avoids maintaining two parallel tables for what is essentially the same kind of entity — a person responsible for the content. The `book_author_role` field (`author` or `curator`) distinguishes the relationship, not the entity.
 
-Author names are stored in two forms: `author_name_latin` (romanized, "Surname, Firstname" — always present, used for sorting and default display) and `author_name_original` (the name in the original script, e.g. "Толстой, Лев" — null for Latin-script authors). The `author_original_language_id` field drives display: the original form is shown only when the user's UI language matches the author's original language; otherwise the latin form is used. Author names are intrinsic data, not translations — they do not live in the `translation` table. Aliases (`author_aliases`) are search-match targets for the normalization pipeline, not display names. The `author` table is pre-loaded from Wikidata ([ADR 0016](adr/0016-data-normalization.md)), following the rules in the [author normalization reference](../reference/author-normalization.md), so most authors already exist when a user enters a name — the user picks from autocomplete suggestions rather than typing a name from scratch.
+Author names are stored in two forms: `author_name_latin` (romanized, "Surname, Firstname" — always present, used for sorting and default display) and `author_name_original` (the name in the original script, e.g. "Толстой, Лев" — null for Latin-script authors). The `author_original_language_id` field drives display: the original form is shown only when the user's UI language matches the author's original language; otherwise the latin form is used. Author names are intrinsic data, not translations — they do not live in the `translation` table. Aliases (`author_aliases`) are search-match targets for the normalization pipeline, not display names. The `author` table is pre-loaded from Wikidata ([ADR 0014](adr/0014-data-normalization.md)), following the rules in the [author normalization reference](../reference/author-normalization.md), so most authors already exist when a user enters a name — the user picks from autocomplete suggestions rather than typing a name from scratch.
 
 ### Edition TOC vs Book Author
 
@@ -68,11 +68,11 @@ User preferences (`user_preference`) drive which editions are listed and which s
 
 ### Classification: Type + Genre + tags
 
-The classification system (defined by [ADR 0018](adr/0018-ontology-data-model.md) and documented in the [ontology reference](../reference/ontology/index.md)) replaces a single genre tree with a **Type + Genre + tags** model. A book has one Type (one of 9 editorial types) and one Genre (a discipline/subject), plus 0..N ontology tags that capture the deeper hierarchy levels. Each entity table (`type`, `genre`, `ontology`) stores the canonical English name in a `_en` field (`type_name_en`, `genre_name_en`, `ontology_name_en`). Non-English translations live in a unified `translation` table keyed by `(table_name, entity_id, language_id)` — see [ADR 0019](adr/0019-ontology-i18n.md). The fallback chain when a translation is missing: `translation` table → entity's `_en` field (always populated at seed time). UI string internationalization is a separate, file-based concern — see [ADR 0022](adr/0022-ui-string-i18n.md).
+The classification system (defined by [ADR 0016](adr/0016-ontology-data-model.md) and documented in the [ontology reference](../reference/ontology/index.md)) replaces a single genre tree with a **Type + Genre + tags** model. A book has one Type (one of 9 editorial types) and one Genre (a discipline/subject), plus 0..N ontology tags that capture the deeper hierarchy levels. Each entity table (`type`, `genre`, `ontology`) stores the canonical English name in a `_en` field (`type_name_en`, `genre_name_en`, `ontology_name_en`). Non-English translations live in a unified `translation` table keyed by `(table_name, entity_id, language_id)` — see [ADR 0017](adr/0017-ontology-i18n.md). The fallback chain when a translation is missing: `translation` table → entity's `_en` field (always populated at seed time). UI string internationalization is a separate, file-based concern — see [ADR 0019](adr/0019-ui-string-i18n.md).
 
 ### Price quotes and historic consolidation
 
-A `price_quote` is a snapshot of an edition's price at a specific store on a specific date. On-demand fetches keep only the latest price per (edition, store). For monitored books, all price attempts during the month are saved and consolidated at month-end into `price_quote_historic` (min, max, mean per edition/store). Raw rows are deleted after consolidation. Baseline quotes (the first fetch when a book is marked as monitored) are preserved — they are used for alert calculations, not for historic trends. The baseline is refreshed to the most recent month's historic mean after 12 months, correcting for inflation and list-price drift on long-tracked books ([ADR 0014](adr/0014-scheduled-price-fetching.md)).
+A `price_quote` is a snapshot of an edition's price at a specific store on a specific date. On-demand fetches keep only the latest price per (edition, store). For monitored books, all price attempts during the month are saved and consolidated at month-end into `price_quote_historic` (min, max, mean per edition/store). Raw rows are deleted after consolidation. Baseline quotes (the first fetch when a book is marked as monitored) are preserved — they are used for alert calculations, not for historic trends. The baseline is refreshed to the most recent month's historic mean after 12 months, correcting for inflation and list-price drift on long-tracked books ([ADR 0012](adr/0012-scheduled-price-fetching.md)).
 
 ## Data flows
 
@@ -86,7 +86,7 @@ User adds a book to their wish list by entering a title or an ISBN.
 
 **Language mismatch**: if the user enters an ISBN for an edition in a language not in their reading matrix, a warning is shown but the wish is still allowed ("wishes win"). The edition is added to `wish_edition` regardless.
 
-**Normalization** ([ADR 0016](adr/0016-data-normalization.md)): author name resolution via the alias table, title canonicalization, genre auto-fill where possible. `edition_toc` is not populated in this phase.
+**Normalization** ([ADR 0014](adr/0014-data-normalization.md)): author name resolution via the alias table, title canonicalization, genre auto-fill where possible. `edition_toc` is not populated in this phase.
 
 ### On-demand price fetch
 
@@ -94,16 +94,16 @@ User requests the current cheapest price for a book. The system queries all appl
 
 ### Scheduled price fetching
 
-Periodic background job that fetches prices for books where `wish_is_monitored = true` (max 5 per user). All price attempts are saved during the month. At month-end, raw `price_quote` rows are consolidated into `price_quote_historic` (min, max, mean per edition/store) and then deleted. Baseline quotes are preserved for alert calculations. The frequency and batching strategy are defined in [ADR 0014](adr/0014-scheduled-price-fetching.md).
+Periodic background job that fetches prices for books where `wish_is_monitored = true` (max 5 per user). All price attempts are saved during the month. At month-end, raw `price_quote` rows are consolidated into `price_quote_historic` (min, max, mean per edition/store) and then deleted. Baseline quotes are preserved for alert calculations. The frequency and batching strategy are defined in [ADR 0012](adr/0012-scheduled-price-fetching.md).
 
 ### Alerts
 
-When a scheduled fetch detects that a book's price has dropped below the user's `user_alert_threshold_percentage` compared to the baseline quote (`price_quote_is_baseline = true`), an alert is generated and delivered via email, in-app notification, and/or webhook ([ADR 0015](adr/0015-alert-delivery.md)).
+When a scheduled fetch detects that a book's price has dropped below the user's `user_alert_threshold_percentage` compared to the baseline quote (`price_quote_is_baseline = true`), an in-app alert is generated; there is no email or webhook delivery ([ADR 0013](adr/0013-alert-delivery.md)).
 
 ### Public list sharing
 
-A user creates a named `list` with filters (Type, genre, language). The list is accessible at `tometrove.app/list/{list_token}` — public, read-only, no auth required. Shows title, author, and a link to the user's preferred store. No prices, no personal info. Lists can have an optional expiration date and are physically deleted when revoked or expired. See [ADR 0017](adr/0017-public-wish-list-sharing.md).
+A user creates a named `list` with filters (Type, genre, language). The list is accessible at `tometrove.app/list/{list_token}` — public, read-only, no auth required. Shows title, author, and a link to the user's preferred store. No prices, no personal info. Lists can have an optional expiration date and are physically deleted when revoked or expired. See [ADR 0015](adr/0015-public-wish-list-sharing.md).
 
 ### Data erasure and export
 
-Users can delete their account and all associated data from the personal area — physical deletion, not soft delete. The deletion cascade covers all tables with a `user_id` foreign key (`user_preference`, `user_store`, `user_language`, `wish`, `wish_edition` (via wish), `list`, `price_quote`). Shared catalog data (books, authors, stores, consolidated price history) is not deleted — it is anonymous and may be referenced by other users. Users can also export all their data in JSON format from the personal area. See [ADR 0021](adr/0021-data-erasure-and-export.md).
+Users can delete their account and all associated data from the personal area — physical deletion, not soft delete. The deletion cascade covers all tables with a `user_id` foreign key (`user_preference`, `user_store`, `user_language`, `wish`, `wish_edition` (via wish), `list`, `price_quote`). Shared catalog data (books, authors, stores, consolidated price history) is not deleted — it is anonymous and may be referenced by other users. Users can also export all their data in JSON format from the personal area. See [ADR 0018](adr/0018-data-erasure-and-export.md).

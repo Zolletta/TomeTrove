@@ -1,6 +1,6 @@
 # Onboarding
 
-The first-run journey: from landing on the site as a new visitor to having preferences configured and a first wish. Preferences are mandatory — the app cannot function without currency, country, and reading languages (store selection depends on them per [ADR 0013](../../../explanation/adr/0013-store-integration-architecture.md)).
+The first-run journey: from landing on the site as a new visitor to having preferences configured and a first wish. Preferences are mandatory — the app cannot function without currency, country, and reading languages (store selection depends on them per [ADR 0011](../../../explanation/adr/0011-stores-worker.md)).
 
 ## Goal
 
@@ -15,7 +15,7 @@ Get a new user from zero to configured preferences and their first wish, as quic
 
 1. **`homepage` (unauthenticated)** — The user lands on the homepage. Since they are not authenticated, they see a login/landing page with a "Login with GitHub" button and a brief description of what TomeTrove does. The `header` and `footer` are not shown (or shown in a minimal form without authenticated actions).
 
-2. **`login`** — The user clicks "Login with GitHub". Cloudflare Access handles the OAuth flow with GitHub per [ADR 0006](../../../explanation/adr/0006-authentication-model.md). On success, the user is redirected to the app.
+2. **`login`** — The user clicks "Login with GitHub". The Worker runs the GitHub OAuth flow per [ADR 0006](../../../explanation/adr/0006-authentication-model.md). On success, the user is redirected to the app.
 
 3. **First login → forced `preferences`** — On the first successful login, the user is redirected directly to the `preferences` page. They cannot navigate elsewhere until preferences are saved. The only other actions available are `logout` (header) and a link to `delete-account`.
 
@@ -63,7 +63,7 @@ After onboarding, the `preferences` page shows all 3 steps expanded (no wizard s
 
 ```mermaid
 flowchart TD
-    landing([Homepage\nunauthenticated]) --> login[Login with GitHub\nCloudflare Access + GitHub OAuth]
+    landing([Homepage\nunauthenticated]) --> login[Login with GitHub\nGitHub OAuth in the Worker]
     login --> firstLogin{First login?}
 
     firstLogin -->|Yes| prefs[preferences page\nforced, no navigation]

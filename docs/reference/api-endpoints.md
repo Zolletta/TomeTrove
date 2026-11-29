@@ -11,7 +11,7 @@ This is the canonical list of TomeTrove's REST API endpoints. For the routing ar
 - **Non-CRUD actions are POST to a sub-resource**: `POST /api/editions/:id/prices` (on-demand fetch), `POST /api/wishes/import` (CSV import).
 - **Child resources nested under their parent**: editions under books, price quotes under editions.
 - **Cursor-based pagination** on all list endpoints, with HATEOAS `_links` (`self`, `first`, `prev`, `next`, `last`). No total count.
-- **Auth**: all `/api/` endpoints require the `tometrove_session` JWT cookie (HS256, set by the GitHub OAuth callback; supersedes [ADR 0006](../explanation/adr/0006-authentication-model.md), TODO: link the new ADR from [#47](https://github.com/Zolletta/TomeTrove/issues/47)) except `GET /api/health` (liveness probe) and `GET /api/lists/:token` (public share). The `Authorization` header is not accepted. User-scoped resources are filtered to the authenticated user — no `:userId` in the path.
+- **Auth** ([ADR 0006](../explanation/adr/0006-authentication-model.md)): all `/api/` endpoints require the `tometrove_session` cookie except `GET /api/health` (liveness probe) and the public endpoints under `/api/public/` (e.g. `GET /api/public/lists/:token`, the public share). The cookie is HTTP-only, `SameSite=Lax`, `Secure` over HTTPS, and holds an HS256 JWT set by the GitHub OAuth callback; it expires after 7 days. The JWT `sub` claim is the internal `user_id` as a decimal string (RFC 7519), parsed back to a number by the auth middleware; the `github_id` claim is the numeric GitHub user ID. The OAuth flow requests only the `read:user` scope. The `Authorization` header is not accepted and there is no development login. User-scoped resources are filtered to the authenticated user — no `:userId` in the path.
 
 ## Endpoints
 
@@ -23,8 +23,8 @@ This is the canonical list of TomeTrove's REST API endpoints. For the routing ar
 | `/auth/github/callback` | GET    | Validate `code` and `state` (UUID) with Zod (`400 validation_error`), check the state cookie, upsert the user by GitHub ID, set the `tometrove_session` cookie (7 days), redirect to `/` | No   | —                                                              |
 | `/auth/logout`          | POST   | Clear the session cookie; `204 No Content`. Requests a cross-site page can send without CORS (form content types or no `Content-Type`) need `Sec-Fetch-Site: same-origin` or an `Origin` equal to `APP_URL`, else `403 forbidden` | No   | —                                                              |
 | `/api/user/me`          | GET    | Current user: `{ user_id, user_github_id, preferences_completed }`; the IDs are numbers, no name or avatar   | Yes  | —                                                              |
-| `/api/user`             | DELETE | Delete account and all associated data (physical deletion)                                                     | Yes  | [ADR 0021](../explanation/adr/0021-data-erasure-and-export.md) |
-| `/api/user/export`      | GET    | Export user data as JSON download (`Content-Disposition: attachment`)                                          | Yes  | [ADR 0021](../explanation/adr/0021-data-erasure-and-export.md) |
+| `/api/user`             | DELETE | Delete account and all associated data (physical deletion)                                                     | Yes  | [ADR 0018](../explanation/adr/0018-data-erasure-and-export.md) |
+| `/api/user/export`      | GET    | Export user data as JSON download (`Content-Disposition: attachment`)                                          | Yes  | [ADR 0018](../explanation/adr/0018-data-erasure-and-export.md) |
 
 ### Health
 
@@ -65,14 +65,14 @@ This is the canonical list of TomeTrove's REST API endpoints. For the routing ar
 | Route                                      | Method | Purpose                                                                                                  | Auth | Source                                              |
 |--------------------------------------------|--------|----------------------------------------------------------------------------------------------------------|------|-----------------------------------------------------|
 | `/api/editions/:editionId/prices`          | GET    | List price quotes for an edition (recent)                                                                | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
-| `/api/editions/:editionId/prices`          | POST   | On-demand price fetch (1-hour cooldown, [ADR 0014](../explanation/adr/0014-scheduled-price-fetching.md)) | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
+| `/api/editions/:editionId/prices`          | POST   | On-demand price fetch (1-hour cooldown, [ADR 0012](../explanation/adr/0012-scheduled-price-fetching.md)) | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
 | `/api/editions/:editionId/prices/historic` | GET    | List historic price data (monthly min/max/mean from `price_quote_historic`)                              | Yes  | —                                                   |
 
 ### Authors
 
 | Route              | Method | Purpose                                                                                                   | Auth | Source                                              |
 |--------------------|--------|-----------------------------------------------------------------------------------------------------------|------|-----------------------------------------------------|
-| `/api/authors`     | GET    | List/search authors (with `?q=`, min 3 chars — [ADR 0016](../explanation/adr/0016-data-normalization.md)) | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
+| `/api/authors`     | GET    | List/search authors (with `?q=`, min 3 chars — [ADR 0014](../explanation/adr/0014-data-normalization.md)) | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
 | `/api/authors`     | POST   | Create an author (user-created, not in pre-loaded database)                                               | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
 | `/api/authors/:id` | GET    | Get one author                                                                                            | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
 | `/api/authors/:id` | PUT    | Update an author (e.g. fix name, add aliases)                                                             | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md) |
@@ -102,19 +102,19 @@ Acceptable editions (alternatives) for a wish, tracked via the `wish_edition` ju
 
 ### Lists (shared wish lists)
 
-Shared lists are materialized public subsets of the user's wishes — see [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md). Filters seed the list at creation; afterwards the owner adds or removes individual wishes. Removing a wish from the wish list automatically removes it from every shared list (cascade).
+Shared lists are materialized public subsets of the user's wishes — see [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md). Filters seed the list at creation; afterwards the owner adds or removes individual wishes. Removing a wish from the wish list automatically removes it from every shared list (cascade).
 
 | Route                          | Method | Purpose                                                                                      | Auth | Source                                                          |
 |--------------------------------|--------|----------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------|
 | `/api/lists`                   | GET    | List user's shared lists                                                                     | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md)             |
-| `/api/lists`                   | POST   | Create a shared list (with filter criteria — seeds `list_item` rows)                         | Yes  | [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md) |
+| `/api/lists`                   | POST   | Create a shared list (with filter criteria — seeds `list_item` rows)                         | Yes  | [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md) |
 | `/api/lists/:id`               | GET    | Get one list (owner view, with items and filter config)                                      | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md)             |
-| `/api/lists/:id`               | PATCH  | Rename a shared list (token and URL stay the same)                                           | Yes  | [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md) |
+| `/api/lists/:id`               | PATCH  | Rename a shared list (token and URL stay the same)                                           | Yes  | [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md) |
 | `/api/lists/:id`               | DELETE | Delete/revoke a shared list                                                                  | Yes  | [ADR 0008](../explanation/adr/0008-http-routing.md)             |
-| `/api/lists/:id/items`         | GET    | List the wishes in a shared list                                                             | Yes  | [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md) |
-| `/api/lists/:id/items`         | POST   | Add a wish to a shared list (manual, beyond the original filter set)                         | Yes  | [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md) |
-| `/api/lists/:id/items/:wishId` | DELETE | Remove a wish from a shared list (the underlying wish is unaffected)                         | Yes  | [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md) |
-| `/api/lists/:token`            | GET    | Public list view (no auth — [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md)) | No   | [ADR 0008](../explanation/adr/0008-http-routing.md)             |
+| `/api/lists/:id/items`         | GET    | List the wishes in a shared list                                                             | Yes  | [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md) |
+| `/api/lists/:id/items`         | POST   | Add a wish to a shared list (manual, beyond the original filter set)                         | Yes  | [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md) |
+| `/api/lists/:id/items/:wishId` | DELETE | Remove a wish from a shared list (the underlying wish is unaffected)                         | Yes  | [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md) |
+| `/api/public/lists/:token`            | GET    | Public list view (no auth — [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md)) | No   | [ADR 0008](../explanation/adr/0008-http-routing.md)             |
 
 ### Alerts (notifications)
 

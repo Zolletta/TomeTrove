@@ -1,40 +1,24 @@
-# ADR 0002: Cloudflare Workers as the compute platform
+# ADR 0002: Cloudflare Workers runtime
 
 - Status: Accepted
-- Date: 2026-08-24
+- Date: 2026-11-29
 
 ## Context
 
-TomeTrove is already scaffolded as a Cloudflare Workers project (create-cloudflare CLI output, `wrangler.jsonc`, `src/index.ts`). The platform choice is effectively made, but this ADR records *why* so the reasoning is durable.
-
-Relevant platform limits (retrieved 2026-08-24 from `developers.cloudflare.com/workers/platform/limits`):
-
-| Limit               | Free    | Paid                 |
-|---------------------|---------|----------------------|
-| Requests/day        | 100,000 | No limit             |
-| CPU time/request    | 10 ms   | 5 min (default 30 s) |
-| Memory/isolate      | 128 MB  | 128 MB               |
-| Subrequests/request | 50      | 10,000               |
-| Simultaneous conns  | 6       | 6                    |
-
-Constraints:
-
-- TomeTrove is read-heavy and low-traffic at the personal scale — well within the free tier.
-- Workers' edge execution gives low-latency reads globally.
-- The V8 isolate model has no long-lived process; state lives in bindings (D1 / KV / R2 / Durable Objects), not in-memory.
+TomeTrove is a low-traffic, read-heavy personal application that must be cheap to run and simple to deploy. The project was scaffolded with create-cloudflare. Workers run in V8 isolates: there is no long-lived process and no filesystem, so state lives in bindings or external services. The current platform limits are listed in the [Cloudflare Workers guide](../../contributor/cloudflare-workers.md).
 
 ## Options
 
-1. **Cloudflare Workers** — already scaffolded; native TS; edge-native; free tier sufficient for a personal book collection.
-2. A traditional Node server (Express/Fastify on a VPS) — closer to the PHP mental model but loses the serverless/edge story and the CF storage bindings.
-3. PHP on a host — would be the comfort zone but contradicts the TS learning goal.
+1. **Cloudflare Workers.** Serverless and edge-native, TypeScript by default, with a free tier that covers a personal collection, plus Cron Triggers, Queues and service bindings for background work.
+2. **A Node server on a VPS (Express, Fastify).** Rejected: closer to the PHP mental model, but a server to maintain and no Cloudflare bindings.
+3. **PHP on a host.** Rejected: the comfort zone, but it contradicts the learning goal ([ADR 0001](0001-typescript-as-primary-language.md)).
 
 ## Decision
 
-Adopt **Cloudflare Workers** as the compute platform. The application runs as a Worker deployed via `wrangler` to custom domain `tometrove.zolletta.org`, with state held in Cloudflare bindings and external serverless storage (TiDB Cloud) rather than in-process memory.
+TomeTrove runs on Cloudflare Workers, deployed with `wrangler` to the custom domain `tometrove.zolletta.org`. The application keeps no in-process state: data lives in TiDB ([ADR 0003](0003-database-choice.md)), and background work uses Workers primitives ([ADR 0012](0012-scheduled-price-fetching.md)). Static pages are served by the same Worker as static assets ([ADR 0007](0007-frontend-delivery.md)).
 
 ## Consequences
 
-- **Positive**: no server to manage; edge-native low latency for reads; the free tier comfortably covers a personal book collection; native TS tooling and `wrangler types` for bindings align with [ADR 0001](0001-typescript-as-primary-language.md); the storage bindings ([D1](https://developers.cloudflare.com/d1/), [KV](https://developers.cloudflare.com/kv/), [R2](https://developers.cloudflare.com/r2/), [Durable Objects](https://developers.cloudflare.com/durable-objects/)) are first-class and require no connection-pooling plumbing.
-- **Negative**: the V8 isolate model differs from PHP's shared-nothing-per-request model — there is no persistent process, no `$_SESSION`, and no filesystem; the 128 MB memory cap and 10 ms free-tier CPU cap constrain what can be done in a single request (stream large bodies, avoid buffering); the 6-simultaneous-connections limit bounds fan-out.
-- **Neutral**: the project is already scaffolded on Workers, so this decision ratifies the status quo rather than introducing migration work.
+- **Positive**: no server to manage; low latency; the free tier is enough; Cron, Queues and service bindings are available without extra infrastructure.
+- **Negative**: the isolate model has no session and no filesystem; per-request CPU, memory and subrequest limits constrain each request; the runtime is not Node.js, so some libraries do not run.
+- **Neutral**: the project was already scaffolded on Workers, so the decision ratifies the status quo.

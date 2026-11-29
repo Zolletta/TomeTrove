@@ -16,7 +16,7 @@ This site follows the [Diátaxis](https://diataxis.fr/) framework, which organiz
 - **[Architecture Decision Records](../explanation/adr/index.md)** — every major design choice, from the runtime to the ontology i18n strategy.
 - **[Data model reference](../reference/data-model.md)** — tables, fields, types, and constraints.
 - **[Book classification ontology](../reference/ontology/index.md)** — the 9 Types, genre hierarchies, and modifier vocabularies.
-- **[Contributor guides](../contributor/coding.md)** — coding style, documentation style, Cloudflare Workers reference.
+- **[Rules](../reference/rules/index.md)** — workflow, TypeScript, database, API, i18n, documentation and Mermaid rules. **[Contributor guides](../contributor/cloudflare-workers.md)** — Cloudflare Workers, automated review, UX.
 
 ## How to choose what to read
 

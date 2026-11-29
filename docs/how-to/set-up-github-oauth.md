@@ -1,6 +1,6 @@
 # Set up GitHub OAuth
 
-TomeTrove signs users in with GitHub OAuth, run by the Worker itself (`/auth/github/login` and `/auth/github/callback`), and keeps the session in an HS256 JWT cookie. This guide creates the two OAuth apps (production and localhost) and configures the Worker secrets. The rationale supersedes [ADR 0006](../explanation/adr/0006-authentication-model.md); TODO: link the new ADR from [#47](https://github.com/Zolletta/TomeTrove/issues/47).
+TomeTrove signs users in with GitHub OAuth, run by the Worker itself (`/auth/github/login` and `/auth/github/callback`), and keeps the session in an HS256 JWT cookie. This guide creates the two OAuth apps (production and localhost) and configures the Worker secrets. The rationale is in [ADR 0006](../explanation/adr/0006-authentication-model.md); the cookie and token details are in the [API endpoints reference](../reference/api-endpoints.md#conventions).
 
 GitHub OAuth apps accept a single callback URL, so production and local development each need their own app.
 
