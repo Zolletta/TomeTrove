@@ -1,6 +1,6 @@
 # Cloudflare Workers
 
-This page is the canonical reference for working with Cloudflare Workers in TomeTrove. For the rationale behind choosing Workers, see [ADR 0002](../explanation/adr/0002-cloudflare-workers-runtime.md). For coding conventions including the commands below, see [Coding style](coding.md).
+This page is the canonical reference for working with Cloudflare Workers in TomeTrove. For the rationale behind choosing Workers, see [ADR 0002](../explanation/adr/0002-cloudflare-workers-runtime.md). For coding conventions including the commands below, see the [TypeScript rules](../reference/rules/typescript.md) and the [database rules](../reference/rules/database.md).
 
 STOP. Your knowledge of Cloudflare Workers APIs and limits may be outdated. Always retrieve current documentation before any Workers, KV, R2, D1, Durable Objects, Queues, Vectorize, AI, or Agents SDK task.
 
@@ -41,11 +41,11 @@ Run `drizzle-kit generate` after changing schema in `src/db/schema.ts`.
 Retrieve API references and limits from:
 `/kv/` · `/r2/` · `/d1/` · `/durable-objects/` · `/queues/` · `/vectorize/` · `/workers-ai/` · `/agents/`
 
-Relevant ADRs: [ADR 0003](../explanation/adr/0003-database-choice.md) (TiDB Cloud Starter via serverless driver), [ADR 0005](../explanation/adr/0005-media-cover-storage.md) (R2), [ADR 0008](../explanation/adr/0008-http-routing.md) (Hono on Workers).
+Relevant ADRs: [ADR 0003](../explanation/adr/0003-database-choice.md) (TiDB Cloud Starter via serverless driver), [ADR 0011](../explanation/adr/0011-stores-worker.md) (stores Worker), [ADR 0012](../explanation/adr/0012-scheduled-price-fetching.md) (Cron and Queues), [ADR 0008](../explanation/adr/0008-http-routing.md) (Hono on Workers).
 
 ## TiDB Cloud integration
 
-TomeTrove connects to TiDB Cloud Starter using the [`@tidbcloud/serverless`](https://www.npmjs.com/package/@tidbcloud/serverless) driver, which works over HTTP (Workers cannot make TCP connections). See the [coding style guide](coding.md#database-connection) for setup and usage, and the [official PingCAP integration docs](https://docs.pingcap.com/tidbcloud/integrate-tidbcloud-with-cloudflare/).
+TomeTrove connects to TiDB Cloud Starter using the [`@tidbcloud/serverless`](https://www.npmjs.com/package/@tidbcloud/serverless) driver, which works over HTTP (Workers cannot make TCP connections). See the [database rules](../reference/rules/database.md#connection) for setup and usage, and the [official PingCAP integration docs](https://docs.pingcap.com/tidbcloud/integrate-tidbcloud-with-cloudflare/).
 
 ## Domains and environments
 

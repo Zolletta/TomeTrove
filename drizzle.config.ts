@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit";
 
 // `drizzle-kit migrate` connects over TCP with TLS. The database defaults to
-// tometrove_staging (ADR 0024); set TIDB_DATABASE=tometrove_production only
+// tometrove_staging (ADR 0021); set TIDB_DATABASE=tometrove_production only
 // after the migration has been verified on staging.
 export default defineConfig({
 	dialect: "mysql",

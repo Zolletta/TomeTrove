@@ -5,7 +5,7 @@ This is the inventory of TomeTrove's features (functionalities), grouped by subj
 For the flows that connect these features, see the [user journeys](user-journeys/index.md). The exported UI design backing this inventory lives in [`design/`](https://github.com/Zolletta/TomeTrove/blob/main/design/README.md) — screenshots, component reference code, tokens, and interaction specs.
 
 > [!NOTE]
-> Store selection is **not** a feature in this list — it is automatic, derived from the user's preferences (currency, country, formats) intersected with store capabilities ([ADR 0013](../../explanation/adr/0013-store-integration-architecture.md)). Relevant ADRs and reference docs already document this; no user-facing action is needed.
+> Store selection is **not** a feature in this list — it is automatic, derived from the user's preferences (currency, country, formats) intersected with store capabilities ([ADR 0011](../../explanation/adr/0011-stores-worker.md)). Relevant ADRs and reference docs already document this; no user-facing action is needed.
 
 ## Types
 
@@ -31,15 +31,15 @@ Features grouped by subject, then by type.
 
 | # | Feature                                                                                                    | Type     | Name   | Contained in |
 |---|------------------------------------------------------------------------------------------------------------|----------|--------|--------------|
-| 1 | Login (GitHub OAuth via Cloudflare Access, [ADR 0006](../../explanation/adr/0006-authentication-model.md)) | Mini-SPA | login  | N/A          |
+| 1 | Login (GitHub OAuth in the Worker, [ADR 0006](../../explanation/adr/0006-authentication-model.md)) | Mini-SPA | login  | N/A          |
 | 3 | Logout                                                                                                     | Button   | logout | header       |
 
 #### Account
 
 | # | Feature                                                                                               | Type     | Name           | Contained in |
 |---|-------------------------------------------------------------------------------------------------------|----------|----------------|--------------|
-| 4 | Export your data (JSON, [ADR 0021](../../explanation/adr/0021-data-erasure-and-export.md))            | Mini-SPA | export-data    | N/A          |
-| 5 | Delete account (physical deletion, [ADR 0021](../../explanation/adr/0021-data-erasure-and-export.md)) | Mini-SPA | delete-account | N/A          |
+| 4 | Export your data (JSON, [ADR 0018](../../explanation/adr/0018-data-erasure-and-export.md))            | Mini-SPA | export-data    | N/A          |
+| 5 | Delete account (physical deletion, [ADR 0018](../../explanation/adr/0018-data-erasure-and-export.md)) | Mini-SPA | delete-account | N/A          |
 
 #### Preferences
 
@@ -59,7 +59,7 @@ Features grouped by subject, then by type.
 |----|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|----------------|---------------|
 | 11 | List wishes                                                                                                                                                                                                                                                                                                                                                                                                                                     | Mini-SPA  | list-wishes    | N/A           |
 | 16 | Import wishes (CSV, [ADR 0007](../../explanation/adr/0007-frontend-delivery.md))                                                                                                                                                                                                                                                                                                                                                                | Mini-SPA  | import-wishes  | N/A           |
-| 12 | Add a wish — search by title or ISBN to add a book to the wish list. Title search finds editions in the user's reading languages; ISBN search finds a specific edition and goes up to the book. A wish is for a book; acceptable editions are tracked as alternatives via `wish_edition`. Normalization via [ADR 0016](../../explanation/adr/0016-data-normalization.md). This is not a bookstore: there is no catalog to browse and pick from. | Component | add-wish       | list-wishes   |
+| 12 | Add a wish — search by title or ISBN to add a book to the wish list. Title search finds editions in the user's reading languages; ISBN search finds a specific edition and goes up to the book. A wish is for a book; acceptable editions are tracked as alternatives via `wish_edition`. Normalization via [ADR 0014](../../explanation/adr/0014-data-normalization.md). This is not a bookstore: there is no catalog to browse and pick from. | Component | add-wish       | list-wishes   |
 | 13 | Search in wishes — global search field to find wishes across the user's collection, available from any authenticated page                                                                                                                                                                                                                                                                                                                       | Widget    | search-wishes  | header        |
 | 14 | Search results — list of wishes matching the search query                                                                                                                                                                                                                                                                                                                                                                                       | Overlay   | search-results | search-wishes |
 | 15 | Delete a wish                                                                                                                                                                                                                                                                                                                                                                                                                                   | Button    | delete-wish    | list-wishes   |
@@ -68,14 +68,14 @@ Features grouped by subject, then by type.
 
 | #  | Feature                                                                                                              | Type      | Name               | Contained in |
 |----|----------------------------------------------------------------------------------------------------------------------|-----------|--------------------|--------------|
-| 22 | Create sharable wish lists ([ADR 0017](../../explanation/adr/0017-public-wish-list-sharing.md))                      | Mini-SPA  | create-share       | N/A          |
+| 22 | Create sharable wish lists ([ADR 0015](../../explanation/adr/0015-public-wish-list-sharing.md))                      | Mini-SPA  | create-share       | N/A          |
 | 23 | View sharable wish lists (owner's management view)                                                                   | Mini-SPA  | view-shares        | N/A          |
 | 35 | Shared list detail — mini-SPA for viewing and managing a single shared list                                          | Mini-SPA  | shared-list        | N/A          |
 | 25 | Rename sharable wish list (token and URL stay the same; only the label changes)                                      | Component | rename-share       | shared-list  |
 | 24 | Preview wish list (see the share page as a visitor would)                                                            | Button    | preview-share      | shared-list  |
 | 26 | Remove item(s) from sharable wish list                                                                               | Button    | remove-share-items | shared-list  |
-| 27 | Delete sharable wish lists (revoke, [ADR 0017](../../explanation/adr/0017-public-wish-list-sharing.md))              | Button    | delete-share       | view-shares  |
-| 28 | Public list view (visitor side, unauthenticated, [ADR 0017](../../explanation/adr/0017-public-wish-list-sharing.md)) | Mini-SPA  | public-list-view   | N/A          |
+| 27 | Delete sharable wish lists (revoke, [ADR 0015](../../explanation/adr/0015-public-wish-list-sharing.md))              | Button    | delete-share       | view-shares  |
+| 28 | Public list view (visitor side, unauthenticated, [ADR 0015](../../explanation/adr/0015-public-wish-list-sharing.md)) | Mini-SPA  | public-list-view   | N/A          |
 
 #### Watchlist
 
@@ -83,15 +83,15 @@ Features grouped by subject, then by type.
 |----|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|-----------------|--------------------------------------------------------------------|
 | 18 | View my watchlist                                                                                                                                                                                                                 | Mini-SPA | view-watchlist  | N/A                                                                |
 | 20 | Wish detail — mini-SPA showing price history graphs and the quote component. Reached from the watchlist (monitoring) or from on-demand fetch (quoting a specific wish)                                                            | Mini-SPA | wish-detail     | N/A                                                                |
-| 17 | Put a wish in my watchlist (elect for monitoring, [ADR 0014](../../explanation/adr/0014-scheduled-price-fetching.md))                                                                                                             | Button   | elect-watchlist | list-wishes                                                        |
+| 17 | Put a wish in my watchlist (elect for monitoring, [ADR 0012](../../explanation/adr/0012-scheduled-price-fetching.md))                                                                                                             | Button   | elect-watchlist | list-wishes                                                        |
 | 19 | Delete a wish from my watchlist (stop monitoring)                                                                                                                                                                                 | Button   | unwatch-wish    | view-watchlist                                                     |
-| 21 | On-demand price fetch (1-hour cooldown, [ADR 0014](../../explanation/adr/0014-scheduled-price-fetching.md)) — button present wherever wishes appear; clicking navigates to `wish-detail` where the quote component runs the fetch | Button   | on-demand-fetch | list-wishes, search-results, view-watchlist, shared-list, homepage |
+| 21 | On-demand price fetch (1-hour cooldown, [ADR 0012](../../explanation/adr/0012-scheduled-price-fetching.md)) — button present wherever wishes appear; clicking navigates to `wish-detail` where the quote component runs the fetch | Button   | on-demand-fetch | list-wishes, search-results, view-watchlist, shared-list, homepage |
 
 #### Notifications
 
 | #  | Feature                                                                       | Type    | Name                | Contained in  |
 |----|-------------------------------------------------------------------------------|---------|---------------------|---------------|
-| 29 | Notifications list ([ADR 0015](../../explanation/adr/0015-alert-delivery.md)) | Widget  | notifications       | header        |
+| 29 | Notifications list ([ADR 0013](../../explanation/adr/0013-alert-delivery.md)) | Widget  | notifications       | header        |
 | 30 | Notification detail                                                           | Overlay | notification-detail | notifications |
 | 31 | Mark all notifications as read                                                | Button  | mark-all-read       | notifications |
 

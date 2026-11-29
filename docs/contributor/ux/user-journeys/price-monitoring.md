@@ -10,17 +10,17 @@ Keep the user engaged over time by alerting them when a wished book's price drop
 
 - The user is authenticated.
 - The user has at least one wish in `list-wishes`.
-- The user has set `user-preference` (currency, country, alert threshold percentage) — the system needs these to select a store and compute the threshold ([ADR 0013](../../../explanation/adr/0013-store-integration-architecture.md)).
+- The user has set `user-preference` (currency, country, alert threshold percentage) — the system needs these to select a store and compute the threshold ([ADR 0011](../../../explanation/adr/0011-stores-worker.md)).
 
 ## Steps
 
-1. **`elect-watchlist`** (button within `list-wishes`) — The user clicks "Monitor" next to a wish. The wish is added to the watchlist. Scheduled price fetching begins per [ADR 0014](../../../explanation/adr/0014-scheduled-price-fetching.md).
+1. **`elect-watchlist`** (button within `list-wishes`) — The user clicks "Monitor" next to a wish. The wish is added to the watchlist. Scheduled price fetching begins per [ADR 0012](../../../explanation/adr/0012-scheduled-price-fetching.md).
 
 2. **`view-watchlist`** — The user can visit the watchlist page to see all monitored wishes with their latest known prices and price history.
 
 3. **`wish-detail`** — The user clicks a wish in the watchlist to see its detail page: price history graphs and the quote component. From here they can also trigger `on-demand-fetch` (subject to the 1-hour cooldown).
 
-4. **Wait** — The scheduled fetcher runs in the background. When a price drops below the user's threshold percentage, a notification is created per [ADR 0015](../../../explanation/adr/0015-alert-delivery.md).
+4. **Wait** — The scheduled fetcher runs in the background. When a price drops below the user's threshold percentage, a notification is created per [ADR 0013](../../../explanation/adr/0013-alert-delivery.md).
 
 5. **`notifications`** (widget in `header`) — A badge appears on the notifications icon. The user clicks it to open the notifications list.
 
@@ -34,7 +34,7 @@ Keep the user engaged over time by alerting them when a wished book's price drop
 
 ### On-demand fetch (no notification yet)
 
-3a. The user doesn't want to wait for the scheduled fetch. They click `on-demand-fetch` (available wherever wishes appear: `list-wishes`, `search-results`, `view-watchlist`, `shared-list`, `homepage`). This navigates to `wish-detail` where the quote component runs an immediate fetch, subject to the 1-hour cooldown per [ADR 0014](../../../explanation/adr/0014-scheduled-price-fetching.md).
+3a. The user doesn't want to wait for the scheduled fetch. They click `on-demand-fetch` (available wherever wishes appear: `list-wishes`, `search-results`, `view-watchlist`, `shared-list`, `homepage`). This navigates to `wish-detail` where the quote component runs an immediate fetch, subject to the 1-hour cooldown per [ADR 0012](../../../explanation/adr/0012-scheduled-price-fetching.md).
 
 ### Cooldown active
 
@@ -42,7 +42,7 @@ Keep the user engaged over time by alerting them when a wished book's price drop
 
 ### No store available
 
-3c. The user's preferences (currency, country, formats) don't match any store's capabilities per [ADR 0013](../../../explanation/adr/0013-store-integration-architecture.md). The user sees: "No store available for your preferences. Try changing your currency, country, or accepted formats." → links to `preferences`.
+3c. The user's preferences (currency, country, formats) don't match any store's capabilities per [ADR 0011](../../../explanation/adr/0011-stores-worker.md). The user sees: "No store available for your preferences. Try changing your currency, country, or accepted formats." → links to `preferences`.
 
 ## End state
 

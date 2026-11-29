@@ -20,7 +20,7 @@ Let a user share a subset of their wish list with someone who doesn't have a Tom
    - Select which wishes to include via filters: by language (e.g. "all Italian editions"), by ontology Type/Genre, by author, or individual selection. Multiple filters can be combined.
    - Click "Create"
 
-   A token is generated and a public URL is created per [ADR 0017](../../../explanation/adr/0017-public-wish-list-sharing.md).
+   A token is generated and a public URL is created per [ADR 0015](../../../explanation/adr/0015-public-wish-list-sharing.md).
 
 3. **`shared-list`** — The user lands on the shared list detail page. They see:
    - The shared list name
@@ -66,7 +66,7 @@ Let a user share a subset of their wish list with someone who doesn't have a Tom
 ## Resolved questions
 
 - **What the visitor sees:** the minimum to find the book in any library or digital bookstore — title, author, and optionally cover image. No prices, no formats, no TomeTrove-specific data.
-- **Authentication wall:** truly unauthenticated. The public list is public — no Cloudflare Access, no shared password. The data shown is not personal (just book titles and authors).
+- **Authentication wall:** truly unauthenticated. The public list is public — no login, no shared password. The data shown is not personal (just book titles and authors).
 - **Multiple shared lists:** the same wish can appear in multiple shared lists. The same set of wishes can be shared with different names/URLs.
 - **Visitor actions:** if the visitor is logged in to TomeTrove, they see an "Add to my wishes" button next to each book. If not logged in, they see a read-only list with no actions.
 

@@ -34,7 +34,7 @@ export const createApp = ({ userRepositoryFor }: AppDependencies) => {
 		c.json({ error: "not_found", message: "Route not found" }, 404),
 	);
 
-	// Public, like GET /api/lists/:token (api-endpoints.md).
+	// Public, like GET /api/public/lists/:token (api-endpoints.md).
 	app.get("/api/health", (c) => c.json({ status: "ok" }));
 
 	app.route("/auth", createAuthRouter(userRepositoryFor));

@@ -4,7 +4,7 @@ TomeTrove uses [Zolletta-MetaSkill](https://metaskill.zolletta.org) for automate
 
 ## What it reviews
 
-- **Code style** — Biome rules, method binding (ADR 0012), structural conventions.
+- **Code style** — Biome rules, method binding ([TypeScript rules](../reference/rules/typescript.md#method-binding)), structural conventions.
 - **Test code** — test structure, coverage gaps, God test classes.
 - **Documentation** — drift detection between docs and code, README structure, ADR format, cross-reference integrity.
 

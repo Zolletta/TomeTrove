@@ -33,7 +33,7 @@ const callbackQuerySchema = z.object({
 
 /**
  * GitHub OAuth in the Worker with an HS256 JWT session cookie
- * (supersedes ADR 0006; TODO: cite the ADR from #47 once it has a number).
+ * (ADR 0006).
  */
 export const createAuthRouter = (userRepositoryFor: UserRepositoryFactory) => {
 	const router = new Hono<{ Bindings: AppEnv }>();

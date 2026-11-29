@@ -10,10 +10,10 @@ Table: `user`
 |--------------------|--------------------------------|--------------------------------------------------------------------------------|
 | user_id            | BIGINT AUTO_RANDOM(5, 54) PK   | Internal ID; below 2^53, so a JavaScript number. JWT `sub`, as a string        |
 | user_github_id     | BIGINT UNIQUE                  | Numeric GitHub user ID from the OAuth callback. JWT `github_id`                |
-| user_last_login_at | DATETIME                       | UTC (ADR 0020), written by the app. Updated on every login                     |
-| user_created_at    | DATETIME                       | UTC (ADR 0020), written by the app. Set once on the first login                |
+| user_last_login_at | DATETIME                       | UTC ([date and time rules](rules/database.md#dates-and-times)), written by the app. Updated on every login                     |
+| user_created_at    | DATETIME                       | UTC ([date and time rules](rules/database.md#dates-and-times)), written by the app. Set once on the first login                |
 
-No name, email or avatar is stored ([PRIVACY.md](https://github.com/Zolletta/TomeTrove/blob/main/PRIVACY.md)). Collation `utf8mb4_0900_ai_ci` (ADR 0025).
+No name, email or avatar is stored ([PRIVACY.md](https://github.com/Zolletta/TomeTrove/blob/main/PRIVACY.md)). Collation `utf8mb4_0900_ai_ci` ([collation rules](rules/database.md#character-set-and-collation)).
 
 ### User preferences
 
@@ -23,8 +23,8 @@ Table: `user_preference`
 |---------------------------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | user_id                         | FK → User     |                                                                                                                                                             |
 | user_format_preference          | json          | Ordered list of accepted formats, best-to-worst (e.g. `["used", "new", "ebook"]`). Formats not listed are excluded.                                         |
-| user_next_fetch_hour            | int (0-23)    | Hour at which monitored books are fetched daily (ADR 0014). Assigned round-robin when user elects first monitored book.                                     |
-| user_alert_threshold_percentage | int (0-100)   | Minimum percentage drop below baseline to trigger external notification (ADR 0014). Default 5. Example: 10 means alert when price drops 10% below baseline. |
+| user_next_fetch_hour            | int (0-23)    | Hour at which monitored books are fetched daily (ADR 0012). Assigned round-robin when user elects first monitored book.                                     |
+| user_alert_threshold_percentage | int (0-100)   | Minimum percentage drop below baseline to trigger external notification (ADR 0012). Default 5. Example: 10 means alert when price drops 10% below baseline. |
 | user_currency                   | FK → Currency | ISO 4217 code (e.g. `EUR`). Chosen by the user on first login from the union of all `store_currencies`. Price quotes are filtered to this currency.         |
 | user_country                    | FK → Country  | ISO 3166-1 alpha-2 country code (e.g. `IT`). Chosen by the user on first login. Determines which stores ship to the user; drives the `user_store` junction. |
 
@@ -63,8 +63,8 @@ Table: `book`
 | book_id                   | PK            |                                                                                                                                                                                                                           |
 | book_original_title       | string        | Title in the original language                                                                                                                                                                                            |
 | book_original_language_id | FK → Language |                                                                                                                                                                                                                           |
-| book_type_id              | FK → Type     | The editorial Type (one of 9 — see [ontology](ontology/index.md) and ADR 0018). Required.                                                                                                                                 |
-| book_genre_id             | FK → Genre    | The Genre / discipline. Required. The `(book_type_id, book_genre_id)` pair must be valid (exists in `type_genre`). Provided by the metadata source (ADR 0004), normalization pipeline (ADR 0016), or OpenLibrary mapping. |
+| book_type_id              | FK → Type     | The editorial Type (one of 9 — see [ontology](ontology/index.md) and ADR 0016). Required.                                                                                                                                 |
+| book_genre_id             | FK → Genre    | The Genre / discipline. Required. The `(book_type_id, book_genre_id)` pair must be valid (exists in `type_genre`). Provided by the metadata source (ADR 0004), normalization pipeline (ADR 0014), or OpenLibrary mapping. |
 | book_openlibrary_id       | string (null) | OpenLibrary work ID (e.g. `OL27448W`). Populated when the book is imported from OpenLibrary.                                                                                                                              |
 | book_googlebooks_id       | string (null) | Google Books volume ID (e.g. `zyTCAlFjzC`). Populated when the book is imported from Google Books.                                                                                                                        |
 
@@ -100,7 +100,7 @@ Table: `edition`
 | edition_openlibrary_id | string (null)         | OpenLibrary edition ID (e.g. `OL3404981M`). Populated when imported from OpenLibrary.                                                             |
 | edition_googlebooks_id | string (null)         | Google Books volume ID (e.g. `zyTCAlFjzC`). Populated when imported from Google Books.                                                            |
 
-**Filtering rule**: for each book, list the most recent edition per language where: (a) the language is the book's original language, OR (b) the language is in the user's readable languages matrix AND the matrix allows it for the book's Type (ADR 0018). If multiple editions exist in the same language, show only the most recent (by `edition_published_year`).
+**Filtering rule**: for each book, list the most recent edition per language where: (a) the language is the book's original language, OR (b) the language is in the user's readable languages matrix AND the matrix allows it for the book's Type (ADR 0016). If multiple editions exist in the same language, show only the most recent (by `edition_published_year`).
 
 ### Edition TOC
 
@@ -135,13 +135,13 @@ Table: `price_quote`
 | edition_id               | FK → Edition |                                                                                                     |
 | user_id                  | FK → User    | The user whose fetch triggered this quote (null for system/scheduled fetches)                       |
 | store_id                 | FK → Store   |                                                                                                     |
-| price_quote_datetime     | DATETIME     | UTC (ADR 0020). When the quote was fetched. Also used for the 1-hour cooldown on on-demand fetches. |
+| price_quote_datetime     | DATETIME     | UTC ([date and time rules](rules/database.md#dates-and-times)). When the quote was fetched. Also used for the 1-hour cooldown on on-demand fetches. |
 | price_quote_currency     | string       | ISO 4217 (e.g. `EUR`, `USD`)                                                                        |
 | price_quote_price        | int          | Price in cents (integer, avoids float precision issues)                                             |
 | price_quote_url          | string       | Direct link to the product page at this price                                                       |
 | price_quote_is_used      | boolean      | Whether this is a used copy                                                                         |
 | price_quote_is_ebook     | boolean      | Whether this is an ebook edition                                                                    |
-| price_quote_is_baseline  | boolean      | Marks the baseline quote (first fetch when book is marked as monitored, ADR 0014)                   |
+| price_quote_is_baseline  | boolean      | Marks the baseline quote (first fetch when book is marked as monitored, ADR 0012)                   |
 | price_quote_fetch_status | enum         | `success` or `error` — if `error`, the cooldown is bypassed for retry                               |
 
 A quote is per (edition, date, store) — one price per store per day per edition. On-demand fetches store only the latest price per (edition, store); if a fetch fails, the previous price is kept and the failure is recorded via `price_quote_fetch_status`. For monitored books, all price attempts are saved during the month and consolidated into `price_quote_historic` at month-end (min, max, mean). Raw `price_quote` rows for the consolidated month are deleted after consolidation. Baseline quotes (`price_quote_is_baseline = true`) are preserved — they are used for alert notifications, not for historic trends.
@@ -166,7 +166,7 @@ Table: `price_quote_historic`
 
 Table: `alert`
 
-In-app notifications generated when a scheduled price fetch detects that a price has dropped by at least the user's `user_alert_threshold_percentage` below the baseline quote. One row per alert event. Email and webhook delivery are deferred to a later phase ([ADR 0015](../explanation/adr/0015-alert-delivery.md)) — the in-app row is always created regardless.
+In-app notifications generated when a scheduled price fetch detects that a price has dropped by at least the user's `user_alert_threshold_percentage` below the baseline quote. One row per alert event. Email and webhook delivery are deferred to a later phase ([ADR 0013](../explanation/adr/0013-alert-delivery.md)) — the in-app row is always created regardless.
 
 | Field              | Type            | Notes                                                                              |
 |--------------------|-----------------|------------------------------------------------------------------------------------|
@@ -178,8 +178,8 @@ In-app notifications generated when a scheduled price fetch detects that a price
 | alert_message      | string          | Human-readable summary (e.g. "Hamlet dropped 12% below baseline at Amazon.it")     |
 | alert_price        | int             | The triggering price in cents                                                      |
 | alert_previous_low | int (null)      | The previous low price in cents, for context                                       |
-| alert_created_at   | DATETIME        | UTC (ADR 0020). When the alert was generated                                       |
-| alert_read_at      | DATETIME (null) | UTC (ADR 0020). When the user dismissed / marked the alert as read. Null = unread. |
+| alert_created_at   | DATETIME        | UTC ([date and time rules](rules/database.md#dates-and-times)). When the alert was generated                                       |
+| alert_read_at      | DATETIME (null) | UTC ([date and time rules](rules/database.md#dates-and-times)). When the user dismissed / marked the alert as read. Null = unread. |
 
 **Index**: `(user_id, alert_read_at)` for listing unread alerts per user.
 
@@ -194,9 +194,9 @@ A wish is for a **book**, not an edition. The user wants the book; the editions 
 | wish_id                    | PK              |                                                                                                                                                      |
 | user_id                    | FK → User       |                                                                                                                                                      |
 | book_id                    | FK → Book       |                                                                                                                                                      |
-| wish_created_at            | DATETIME        | UTC (ADR 0020). When the user added the book to their wish list.                                                                                     |
+| wish_created_at            | DATETIME        | UTC ([date and time rules](rules/database.md#dates-and-times)). When the user added the book to their wish list.                                                                                     |
 | wish_is_monitored          | boolean         | If true, this book is included in scheduled price fetching.                                                                                          |
-| wish_baseline_refreshed_at | DATETIME (null) | UTC (ADR 0020). When the baseline was last refreshed. Set at election time; refreshed by the month-end consolidation job after 12 months (ADR 0014). |
+| wish_baseline_refreshed_at | DATETIME (null) | UTC ([date and time rules](rules/database.md#dates-and-times)). When the baseline was last refreshed. Set at election time; refreshed by the month-end consolidation job after 12 months (ADR 0012). |
 
 **Constraint**: maximum 5 rows per `user_id` where `wish_is_monitored = true` — 5 monitored **books**, regardless of how many editions per book. The baseline price quote is fetched when a book is first marked as monitored.
 
@@ -228,7 +228,7 @@ Junction table linking a wish to the specific editions the user is willing to ac
 
 Table: `list`
 
-A shared list is a **materialized public subset of the user's wishes** — not a runtime-filtered view. Filters are used only at creation time to populate the initial set of `list_item` rows; afterwards the list is a concrete, editable subset. The owner can add or remove individual wishes from the list without affecting their wish list, and removing a wish from the wish list automatically removes it from every shared list that contained it (via the foreign key on `list_item.wish_id` with `ON DELETE CASCADE`). The list is accessible at `tometrove.app/list/{list_token}` — public, read-only for visitors, no auth required. Shows title, author, and a link to the user's preferred store. No prices, no personal info. Lists can have an optional expiration date and are physically deleted when revoked or expired. See [ADR 0017](../explanation/adr/0017-public-wish-list-sharing.md).
+A shared list is a **materialized public subset of the user's wishes** — not a runtime-filtered view. Filters are used only at creation time to populate the initial set of `list_item` rows; afterwards the list is a concrete, editable subset. The owner can add or remove individual wishes from the list without affecting their wish list, and removing a wish from the wish list automatically removes it from every shared list that contained it (via the foreign key on `list_item.wish_id` with `ON DELETE CASCADE`). The list is accessible at `tometrove.app/list/{list_token}` — public, read-only for visitors, no auth required. Shows title, author, and a link to the user's preferred store. No prices, no personal info. Lists can have an optional expiration date and are physically deleted when revoked or expired. See [ADR 0015](../explanation/adr/0015-public-wish-list-sharing.md).
 
 | Field                 | Type        | Notes                                                                                                                                                  |
 |-----------------------|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -240,7 +240,7 @@ A shared list is a **materialized public subset of the user's wishes** — not a
 | list_filter_genres    | json        | Array of Genre IDs used to seed the list at creation (null/empty = all genres). Retained for reference / re-apply; not consulted at render time.       |
 | list_filter_languages | json        | Array of language IDs used to seed the list at creation (null/empty = all languages). Retained for reference / re-apply; not consulted at render time. |
 | list_expiration_date  | DATE (null) | If set, the list is auto-deleted after this date. Checked on user access and during the daily cleanup cron.                                            |
-| list_created_at       | DATETIME    | UTC (ADR 0020)                                                                                                                                         |
+| list_created_at       | DATETIME    | UTC ([date and time rules](rules/database.md#dates-and-times))                                                                                                                                         |
 
 **Unique constraints**: `(user_id, list_name)` and `list_token`.
 
@@ -259,7 +259,7 @@ Junction table materializing which wishes belong to a shared list. Populated at 
 
 ## Classification ontology
 
-The classification system is defined by ADR 0018 and documented in the [ontology reference](ontology/index.md). Translations are stored in the [`translation`](#translation) table (ADR 0019).
+The classification system is defined by ADR 0016 and documented in the [ontology reference](ontology/index.md). Translations are stored in the [`translation`](#translation) table (ADR 0017).
 
 ### Type
 
@@ -361,7 +361,7 @@ Table: `book_ontology`
 
 ### Translation
 
-Unified translation table for all translatable ontology entities. Non-English translations only — the entity's own `_en` field is the canonical English and the fallback when no translation exists. See ADR 0019.
+Unified translation table for all translatable ontology entities. Non-English translations only — the entity's own `_en` field is the canonical English and the fallback when no translation exists. See ADR 0017.
 
 Table: `translation`
 
@@ -437,9 +437,9 @@ Table: `author`
 
 **Display logic**: if `author_name_original` is null, show `author_name_latin`. If `author_name_original` is not null AND the user's UI language matches `author_original_language_id`, show `author_name_original`. Otherwise show `author_name_latin`.
 
-**Pre-loaded**: the `author` table is pre-loaded from Wikidata before any user interaction (ADR 0016). Most authors already exist when a user enters a name. The mechanical rules that produce each field — name split, suffix and particle handling, script and language detection, alias permutations, disambiguation — are specified in [author normalization](author-normalization.md).
+**Pre-loaded**: the `author` table is pre-loaded from Wikidata before any user interaction (ADR 0014). Most authors already exist when a user enters a name. The mechanical rules that produce each field — name split, suffix and particle handling, script and language detection, alias permutations, disambiguation — are specified in [author normalization](author-normalization.md).
 
-**Normalization rule**: for manual entry, the user picks from autocomplete suggestions (prefix search on `author_name_latin` and `author_aliases`, min 3 characters). For CSV import, the system resolves via exact alias match, then prefix-scoped Levenshtein on the pre-loaded authors (see ADR 0016). Which alias matches resolve automatically and which only produce candidates is specified in [author normalization](author-normalization.md#disambiguation).
+**Normalization rule**: for manual entry, the user picks from autocomplete suggestions (prefix search on `author_name_latin` and `author_aliases`, min 3 characters). For CSV import, the system resolves via exact alias match, then prefix-scoped Levenshtein on the pre-loaded authors (see ADR 0014). Which alias matches resolve automatically and which only produce candidates is specified in [author normalization](author-normalization.md#disambiguation).
 
 ## Store
 
@@ -459,14 +459,14 @@ Table: `store`
 
 ## Log
 
-Application-level operational log. Written by a dedicated Logging Worker that receives events from the main Worker via `ctx.waitUntil()` (fire-and-forget). Covers system health and scheduled task output — not user activity. See [ADR 0023](../explanation/adr/0023-logging-and-monitoring.md).
+Application-level operational log. Written by a dedicated Logging Worker that receives events from the main Worker via `ctx.waitUntil()` (fire-and-forget). Covers system health and scheduled task output — not user activity. See [ADR 0020](../explanation/adr/0020-logging-and-monitoring.md).
 
 Table: `log`
 
 | Field      | Type     | Notes                                                           |
 |------------|----------|-----------------------------------------------------------------|
 | log_id     | PK       |                                                                 |
-| log_time   | DATETIME | UTC (ADR 0020)                                                  |
+| log_time   | DATETIME | UTC ([date and time rules](rules/database.md#dates-and-times))                                                  |
 | log_level  | enum     | `info`, `warn`, `error`                                         |
 | log_source | enum     | `api`, `scheduled_fetch`, `consolidation`, `alert`, `auth`      |
 | log_event  | string   | Machine-readable event name (e.g. `fetch_started`, `api_error`) |

@@ -9,7 +9,7 @@ TomeTrove needs to group books so users can browse, filter, and share by topic. 
 - **Library systems optimize for retrieval by librarians**, not for browsing by a reader who wants "my fantasy novels" or "essays about jazz". Their hierarchies are deep, numeric, and opaque to casual users.
 - **Metadata-source subjects are a [folksonomy](https://en.wikipedia.org/wiki/Folksonomy)** — a user-generated tagging system where tags are assigned bottom-up by the community, not top-down by a controlled vocabulary. The result is flat and inconsistent: "Runaway children, Fiction", "Religious aspects of Love", and "Domestic fiction" sit side by side with no structure. They cannot drive a clean browse experience without a mapping layer (see [ontology mappings](../../reference/ontology/ontology-mappings.md)).
 
-TomeTrove's ontology is a **curated, closed, structured taxonomy** designed for browsing. It is small enough to learn, strict enough to be consistent, and open enough to be translated by volunteers (see [ADR 0019](../adr/0019-ontology-i18n.md)).
+TomeTrove's ontology is a **curated, closed, structured taxonomy** designed for browsing. It is small enough to learn, strict enough to be consistent, and open enough to be translated by volunteers (see [ADR 0017](../adr/0017-ontology-i18n.md)).
 
 ## Topics
 
@@ -28,7 +28,7 @@ The classification string never encodes container information. A collection of s
 
 ### Internationalization by design
 
-Every level — Type, Genre, and all tag levels — is translatable. English is the default and canonical language, stored in each entity's `_en` field. At launch, only English exists. Additional languages are added by volunteers over time, with no schema changes required. The architecture for this is described in [ADR 0019](../adr/0019-ontology-i18n.md): non-English translations live in a unified `translation` table keyed by `(table_name, entity_id, language_id)`, so a new language is a data contribution (new rows), not a code change. The fallback when a translation is missing is the entity's `_en` field, which is always populated at seed time. UI string translation is a separate concern — see [ADR 0022](../adr/0022-ui-string-i18n.md).
+Every level — Type, Genre, and all tag levels — is translatable. English is the default and canonical language, stored in each entity's `_en` field. At launch, only English exists. Additional languages are added by volunteers over time, with no schema changes required. The architecture for this is described in [ADR 0017](../adr/0017-ontology-i18n.md): non-English translations live in a unified `translation` table keyed by `(table_name, entity_id, language_id)`, so a new language is a data contribution (new rows), not a code change. The fallback when a translation is missing is the entity's `_en` field, which is always populated at seed time. UI string translation is a separate concern — see [ADR 0019](../adr/0019-ui-string-i18n.md).
 
 ## Where the ontology lives
 

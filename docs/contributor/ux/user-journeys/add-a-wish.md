@@ -26,7 +26,7 @@ Find a book by searching its title or ISBN, and add it to the wish list. A wish 
    - **Yes** → go to step 6.
    - **No** → go to step 3b (fetch from external API).
 
-5a. **Not found in DB** — The system fetches from OpenLibrary / Google Books ([ADR 0004](../../../explanation/adr/0004-book-metadata-source.md)) by title. Results are shown. The user picks one. The system creates the `book`, `edition`, and `author` rows (if not already present) and normalizes the author via the alias table per [ADR 0016](../../../explanation/adr/0016-data-normalization.md). Then go to step 6.
+5a. **Not found in DB** — The system fetches from OpenLibrary / Google Books ([ADR 0004](../../../explanation/adr/0004-book-metadata-source.md)) by title. Results are shown. The user picks one. The system creates the `book`, `edition`, and `author` rows (if not already present) and normalizes the author via the alias table per [ADR 0014](../../../explanation/adr/0014-data-normalization.md). Then go to step 6.
 
 ### Path B: ISBN search
 
@@ -36,7 +36,7 @@ Find a book by searching its title or ISBN, and add it to the wish list. A wish 
    - **Yes** → go to step 6.
    - **No** → restart the search (the ISBN was wrong or the user changed their mind).
 
-5b. **Not found in DB** — The system fetches from OpenLibrary / Google Books by ISBN. The API returns one edition with full metadata. The system creates the `book`, `edition`, and `author` rows (if not already present), normalizes the author per [ADR 0016](../../../explanation/adr/0016-data-normalization.md). Then go to step 6.
+5b. **Not found in DB** — The system fetches from OpenLibrary / Google Books by ISBN. The API returns one edition with full metadata. The system creates the `book`, `edition`, and `author` rows (if not already present), normalizes the author per [ADR 0014](../../../explanation/adr/0014-data-normalization.md). Then go to step 6.
 
 ### Converge: create the wish
 

@@ -1,6 +1,6 @@
 # Author normalization rules
 
-This page is the canonical, mechanical specification for turning an external author record into a row of the [`author` table](data-model.md#author-curator). It covers the name split, the suffix and particle vocabularies, script handling, the alias permutations, and the disambiguation rules applied when two records look like the same person. For the design rationale (why a pre-loaded author pool exists at all), see [ADR 0016](../explanation/adr/0016-data-normalization.md).
+This page is the canonical, mechanical specification for turning an external author record into a row of the [`author` table](data-model.md#author-curator). It covers the name split, the suffix and particle vocabularies, script handling, the alias permutations, and the disambiguation rules applied when two records look like the same person. For the design rationale (why a pre-loaded author pool exists at all), see [ADR 0014](../explanation/adr/0014-data-normalization.md).
 
 The rules are deterministic: the same input always produces the same output, with no network lookup and no human judgement. Anything requiring judgement is a *candidate* handed to the user, never an automatic write.
 
@@ -24,7 +24,7 @@ Measured on the OpenLibrary author dump of 2026-07-31 (first 3,000,000 records),
 
 Two consequences drive the design:
 
-- **Aliases must be generated, not imported.** Only 0.9% of OpenLibrary authors carry `alternate_names`, so the exact-alias-match step of [ADR 0016](../explanation/adr/0016-data-normalization.md) would be dead code without the [generated permutations](#alias-generation) below.
+- **Aliases must be generated, not imported.** Only 0.9% of OpenLibrary authors carry `alternate_names`, so the exact-alias-match step of [ADR 0014](../explanation/adr/0014-data-normalization.md) would be dead code without the [generated permutations](#alias-generation) below.
 - **OpenLibrary has no nationality and effectively no per-language Wikipedia links.** Across 3M records there were 1,394 Wikipedia links in total (`en` 983, `de` 227, `es` 41, `fr` 40, `it` 4, the rest in single digits). Language and nationality therefore come from Wikidata, not from OpenLibrary.
 
 OpenLibrary remains relevant only as an identifier: Wikidata's `P648` fills [`author_openlibrary_id`](data-model.md#author-curator), which stays the deduplication key across refreshes.
@@ -39,7 +39,7 @@ OpenLibrary remains relevant only as an identifier: Wikidata's `P648` fills [`au
 
 ## Canonical name form
 
-`author_name_latin` is always `Surname, Given Names` — optionally followed by `, Suffix`. `author_surname` always holds exactly the surname portion, so sorting and the prefix-scoped Levenshtein bucket of [ADR 0016](../explanation/adr/0016-data-normalization.md) never see given names, particles-only tokens, or suffixes.
+`author_name_latin` is always `Surname, Given Names` — optionally followed by `, Suffix`. `author_surname` always holds exactly the surname portion, so sorting and the prefix-scoped Levenshtein bucket of [ADR 0014](../explanation/adr/0014-data-normalization.md) never see given names, particles-only tokens, or suffixes.
 
 Given names are **never abbreviated** in the canonical form. If the source name is initials-only and a spelled-out form exists (Wikidata `also known as`, or OpenLibrary `fuller_name`), the spelled-out form becomes canonical and the initialed form becomes an alias.
 
@@ -225,7 +225,7 @@ A name whose **first** token is an ordinal — `3rd`, `IV` — numbers a holder 
 
 ## Alias generation
 
-`author_aliases` is a JSON array of alternative spellings. Its purpose is the exact-match step of [ADR 0016](../explanation/adr/0016-data-normalization.md): a user or CSV row writes a name in *some* form, and an exact alias hit resolves it without fuzzy matching.
+`author_aliases` is a JSON array of alternative spellings. Its purpose is the exact-match step of [ADR 0014](../explanation/adr/0014-data-normalization.md): a user or CSV row writes a name in *some* form, and an exact alias hit resolves it without fuzzy matching.
 
 Sources, merged and deduplicated:
 

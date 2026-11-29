@@ -12,7 +12,7 @@ import type { GitHubUser, Session, SessionPayload } from "../types";
 
 /**
  * Service orchestrating GitHub OAuth handshake and session JWT lifecycle.
- * Per ADR 0012, methods are implemented as arrow function properties to bind
+ * Per the method binding rule (docs/reference/rules/typescript.md), methods are implemented as arrow function properties to bind
  * `this` lexically at instance creation time.
  */
 export class AuthService {
