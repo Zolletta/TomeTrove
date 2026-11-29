@@ -8,7 +8,7 @@ The API architecture is [ADR 0008](../../explanation/adr/0008-http-routing.md); 
 - Singletons scoped to the signed-in user use singular prefixes without an ID (`/api/user/preferences`).
 - Search is a query parameter on the list endpoint (`GET /api/books?q=hamlet`).
 - Non-CRUD actions are `POST` to a sub-resource (`POST /api/editions/:id/prices`).
-- Public endpoints live under `/api/public/`; everything else under `/api/` requires the session ([ADR 0006](../../explanation/adr/0006-authentication-model.md)).
+- Public endpoints live under `/api/public/`, plus the `GET /api/health` liveness probe; everything else under `/api/` requires the session ([ADR 0006](../../explanation/adr/0006-authentication-model.md)).
 - User-scoped resources never take a user ID in the path.
 
 ## Sub-resources

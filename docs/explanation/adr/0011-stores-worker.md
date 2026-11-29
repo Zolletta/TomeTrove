@@ -16,7 +16,7 @@ TomeTrove compares prices across online bookstores. Each store needs its own scr
 
 ## Decision
 
-All store integrations live in one separate Worker, `stores`, called from the main Worker through a service binding with RPC. Inside it, every store is a module that implements the same interface: `capabilities()` describes what the store offers, and `fetchPrice()` returns a quote for an edition or nothing. The main Worker asks for capabilities, filters the stores against each user's preferences, and requests prices only from the stores that are relevant to that user.
+All store integrations live in one separate Worker, `stores`, called from the main Worker through a service binding with RPC. Inside it, every store is a module that implements the same interface: `capabilities()` describes what the store offers, and `fetchPrice()` returns a quote for an edition or nothing. The Worker's RPC methods take the store ID and dispatch to that module, for example `fetchPrice(storeId, edition)`. The main Worker asks for capabilities, filters the stores against each user's preferences, and requests prices only from the stores that are relevant to that user.
 
 Adding a store means adding one module to the `stores` Worker and deploying it; the main Worker does not change. The interface types and the scheduling of fetches are in the [scheduled flows reference](../../reference/scheduled-flows.md).
 

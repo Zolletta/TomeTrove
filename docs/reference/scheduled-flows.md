@@ -11,14 +11,13 @@ This is the canonical list of TomeTrove's automatic (background) flows — tasks
 | 3 | [Month-end consolidation](#3-month-end-consolidation)               | Cron, monthly          | [ADR 0012](../explanation/adr/0012-scheduled-price-fetching.md) | Planned  |
 | 4 | [Log retention cleanup](#4-log-retention-cleanup)                   | Cron, daily            | [ADR 0020](../explanation/adr/0020-logging-and-monitoring.md)   | Planned  |
 | 5 | [Shared list expiration cleanup](#5-shared-list-expiration-cleanup) | Cron, daily            | [Data model](data-model.md#list)                                | Planned  |
-| 6 | [Alert delivery (email/webhook)](#6-alert-delivery-emailwebhook)    | Post-fetch side effect | [ADR 0013](../explanation/adr/0013-alert-delivery.md)           | Deferred |
 
 ## 1. Hourly price fetch dispatch
 
 **Trigger**: Cron Trigger, fires every hour.
 **Source**: [ADR 0012](../explanation/adr/0012-scheduled-price-fetching.md).
 
-The cron tick selects all users whose `user_next_fetch_hour` equals the current hour (assigned round-robin 0–23 when the user elects their first monitored book). For each selected user, it filters actionable stores ([ADR 0011](../explanation/adr/0011-stores-worker.md): per-user capability filtering) and enqueues one message per `(user_id, book_id, edition_id, store_binding)` pair to the price-fetch Queue.
+The cron tick selects all users whose `user_next_fetch_hour` equals the current hour (assigned round-robin 0–23 when the user elects their first monitored book). For each selected user, it filters actionable stores ([ADR 0011](../explanation/adr/0011-stores-worker.md): per-user capability filtering) and enqueues one message per `(user_id, book_id, edition_id, store_id)` pair to the price-fetch Queue.
 
 ```
 Hourly Cron Trigger
@@ -28,7 +27,7 @@ Hourly Cron Trigger
 ├── for each user:
 │   ├── filter actionable stores (ADR 0011)
 │   └── for each monitored book × actionable store × acceptable edition:
-│       └── enqueue (user_id, book_id, edition_id, store_binding) to Queue
+│       └── enqueue (user_id, book_id, edition_id, store_id) to Queue
 │
 └── done — cron exits; Queue consumers do the work
 ```
@@ -46,7 +45,7 @@ The consumer processes each message in the batch:
 Queue consumer (batch ≤ 100 messages)
 │
 ├── for each message:
-│   ├── call store Worker.fetchPrice(edition) via service binding (ADR 0011)
+│   ├── call stores.fetchPrice(store_id, edition) via the stores service binding (ADR 0011)
 │   ├── store price_quote row in TiDB
 │   ├── compare to baseline:
 │   │   ├── if price dropped ≥ user threshold (default 5%):
@@ -124,28 +123,6 @@ Daily Cron Trigger
 └── done
 ```
 
-## 6. Alert delivery (email/webhook)
-
-**Trigger**: Side effect of the price-fetch Queue consumer (flow 2), when a threshold is crossed.
-**Source**: [ADR 0013](../explanation/adr/0013-alert-delivery.md).
-**Status**: Deferred — only in-app notifications are implemented in the current phase.
-
-When implemented, this flow sends alerts through user-configured external channels (email via Cloudflare Email Service or external provider; webhook via `fetch()` to a user-configured URL). The in-app alert row is always created (flow 2); this flow adds the external delivery on top.
-
-```
-Post-fetch (within Queue consumer, after alert row is created)
-│
-├── if user has email alerts enabled:
-│   └── send email (Cloudflare Email Service or external provider)
-│
-├── if user has webhook alerts enabled:
-│   └── POST alert payload to user-configured URL
-│
-└── done
-```
-
-**Logging**: logs `alert_sent` (user ID, book ID, channel, threshold) or `alert_failed` (user ID, error) to the `log` table ([ADR 0020](../explanation/adr/0020-logging-and-monitoring.md)).
-
 ## Cron Trigger inventory
 
 TomeTrove uses the following Cron Triggers (max 5 on the free tier):
@@ -178,7 +155,6 @@ flowchart TD
     consumer --> alert{Price dropped\n≥ threshold?}
     alert -->|Yes| inApp[Insert in-app alert row]
     alert -->|No| quoteOnly[Quote stored only]
-    inApp --> extAlert[6. Alert delivery\nemail/webhook\ndeferred]
 
     monthly --> consolid[3. Month-end consolidation\nmin/max/mean into historic\ndelete raw rows\nrefresh stale baselines]
 
@@ -187,11 +163,9 @@ flowchart TD
 
     classDef trigger stroke:#4363d8,stroke-width:2px
     classDef flow stroke:#3cb44b,stroke-width:2px
-    classDef deferred stroke:#e6194b,stroke-width:2px
     classDef decision stroke:#000000,stroke-width:2px
 
     class hourly,monthly,dailyLog,dailyList,queueMsg trigger
     class dispatch,consumer,inApp,quoteOnly,consolid,logClean,listClean flow
-    class extAlert deferred
     class alert decision
 ```

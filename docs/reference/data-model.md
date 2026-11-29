@@ -166,7 +166,7 @@ Table: `price_quote_historic`
 
 Table: `alert`
 
-In-app notifications generated when a scheduled price fetch detects that a price has dropped by at least the user's `user_alert_threshold_percentage` below the baseline quote. One row per alert event. Email and webhook delivery are deferred to a later phase ([ADR 0013](../explanation/adr/0013-alert-delivery.md)) — the in-app row is always created regardless.
+In-app notifications generated when a scheduled price fetch detects that a price has dropped by at least the user's `user_alert_threshold_percentage` below the baseline quote. One row per alert event. Alerts are in-app only: there is no email or webhook delivery ([ADR 0013](../explanation/adr/0013-alert-delivery.md)).
 
 | Field              | Type            | Notes                                                                              |
 |--------------------|-----------------|------------------------------------------------------------------------------------|

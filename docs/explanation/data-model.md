@@ -98,7 +98,7 @@ Periodic background job that fetches prices for books where `wish_is_monitored =
 
 ### Alerts
 
-When a scheduled fetch detects that a book's price has dropped below the user's `user_alert_threshold_percentage` compared to the baseline quote (`price_quote_is_baseline = true`), an alert is generated and delivered via email, in-app notification, and/or webhook ([ADR 0013](adr/0013-alert-delivery.md)).
+When a scheduled fetch detects that a book's price has dropped below the user's `user_alert_threshold_percentage` compared to the baseline quote (`price_quote_is_baseline = true`), an in-app alert is generated; there is no email or webhook delivery ([ADR 0013](adr/0013-alert-delivery.md)).
 
 ### Public list sharing
 

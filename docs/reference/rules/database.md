@@ -46,8 +46,10 @@ Each query is an HTTPS request, so there is nothing to pool. For `wrangler dev`,
 
 ```bash
 npx drizzle-kit generate   # after changing src/db/schema.ts
-npx drizzle-kit migrate    # applies to the database in DATABASE_URL
+npx drizzle-kit migrate    # applies over TCP to TIDB_DATABASE (default tometrove_staging)
 ```
+
+`drizzle-kit` does not use `DATABASE_URL`: `drizzle.config.ts` reads `TIDB_HOST`, `TIDB_PORT`, `TIDB_USER` and `TIDB_PASSWORD`, and the schema from `TIDB_DATABASE`, which defaults to `tometrove_staging`. Set `TIDB_DATABASE=tometrove_production` only after the migration has been verified on staging.
 
 - Review and, where needed, hand-edit the generated SQL before committing it; the edited file is the migration.
 - Data (reference data, ontology, authors) ships as SQL migrations in the same sequence as the schema.

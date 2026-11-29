@@ -71,7 +71,7 @@ flowchart TD
     priceDrop -->|No| wait[Wait for next fetch cycle]
     wait --> scheduledFetch
 
-    priceDrop -->|Yes| notif[Create notification\nADR 0015]
+    priceDrop -->|Yes| notif[Create notification\nADR 0013]
     notif --> badge[Badge on notifications icon\nin header]
     badge --> openNotif[notifications widget\nopen list]
     openNotif --> notifDetail["notification-detail overlay\nPrice of book dropped\nold → new (pct% off)"]

@@ -15,7 +15,7 @@ TomeTrove classifies books with its own ontology: 9 editorial Types, genres with
 
 ## Decision
 
-Every book has exactly one Type and one Genre, stored as foreign keys. Types are a closed list seeded by migration; genres belong to a Type. All deeper levels are entries of one tree-shaped ontology table attached to books as tags, with flags for open and placeholder vocabularies. The ontology content is shipped as migrations ([ADR 0009](0009-schema-migrations.md)); labels are translated as described in [ADR 0017](0017-ontology-i18n.md).
+Every book has exactly one Type and one Genre, stored as foreign keys. Types are a closed list seeded by migration. Genres are shared across Types (Fiction and Comics can both have Mystery); the valid Type–Genre pairs are listed in a junction table, and a book's pair must be one of them. All deeper levels are entries of one tree-shaped ontology table attached to books as tags, with flags for open and placeholder vocabularies. The ontology content is shipped as migrations ([ADR 0009](0009-schema-migrations.md)); labels are translated as described in [ADR 0017](0017-ontology-i18n.md).
 
 Table and column definitions are in the [data model reference](../../reference/data-model.md); the vocabulary is in the [ontology reference](../../reference/ontology/index.md).
 

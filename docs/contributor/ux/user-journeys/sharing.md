@@ -92,7 +92,7 @@ flowchart TD
     byAuthor --> combined
     byIndiv --> combined
     combined --> createBtn2[Click Create]
-    createBtn2 --> genToken[Generate token + public URL\nADR 0017]
+    createBtn2 --> genToken[Generate token + public URL\nADR 0015]
     genToken --> sharedList([shared-list detail page])
 
     sharedList --> manage{Manage}
