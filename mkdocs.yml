@@ -91,6 +91,15 @@ nav:
       - "Scheduled flows": reference/scheduled-flows.md
       - "Author normalization": reference/author-normalization.md
       - "Icons": reference/icons.md
+      - "Rules":
+          - reference/rules/index.md
+          - "Workflow": reference/rules/workflow.md
+          - "TypeScript": reference/rules/typescript.md
+          - "Database": reference/rules/database.md
+          - "API": reference/rules/api.md
+          - "i18n": reference/rules/i18n.md
+          - "Documentation": reference/rules/documentation.md
+          - "Mermaid": reference/rules/mermaid.md
       - "Ontology":
           - reference/ontology/index.md
           - "Fiction": reference/ontology/fiction.md
@@ -114,35 +123,28 @@ nav:
           - "The three universal rules": explanation/ontology/rules.md
       - "Architecture Decision Records":
           - explanation/adr/index.md
-          - "0001 — TypeScript as primary language": explanation/adr/0001-typescript-as-primary-language.md
+          - "0001 — TypeScript (strict) as the only language": explanation/adr/0001-typescript-as-primary-language.md
           - "0002 — Cloudflare Workers runtime": explanation/adr/0002-cloudflare-workers-runtime.md
-          - "0003 — Database choice": explanation/adr/0003-database-choice.md
-          - "0004 — Book metadata source": explanation/adr/0004-book-metadata-source.md
-          - "0005 — Media / cover storage": explanation/adr/0005-media-cover-storage.md
-          - "0006 — Authentication model": explanation/adr/0006-authentication-model.md
-          - "0007 — Frontend technology decisions": explanation/adr/0007-frontend-delivery.md
-          - "0008 — HTTP routing": explanation/adr/0008-http-routing.md
-          - "0009 — Schema migrations": explanation/adr/0009-schema-migrations.md
-          - "0010 — Testing strategy": explanation/adr/0010-testing-strategy.md
-          - "0011 — Learning path: TS via PHP": explanation/adr/0011-learning-path-ts-via-php.md
-          - "0012 — Method binding strategy": explanation/adr/0012-method-binding-strategy.md
-          - "0013 — Store integration architecture": explanation/adr/0013-store-integration-architecture.md
-          - "0014 — Scheduled price fetching": explanation/adr/0014-scheduled-price-fetching.md
-          - "0015 — Alert delivery": explanation/adr/0015-alert-delivery.md
-          - "0016 — Data normalization": explanation/adr/0016-data-normalization.md
-          - "0017 — Public list sharing": explanation/adr/0017-public-wish-list-sharing.md
-          - "0018 — Ontology data model": explanation/adr/0018-ontology-data-model.md
-          - "0019 — Ontology internationalization": explanation/adr/0019-ontology-i18n.md
-          - "0020 — Datetime convention": explanation/adr/0020-datetime-convention.md
-          - "0021 — Data erasure and export": explanation/adr/0021-data-erasure-and-export.md
-          - "0022 — UI string internationalization": explanation/adr/0022-ui-string-i18n.md
-          - "0023 — Logging and monitoring": explanation/adr/0023-logging-and-monitoring.md
-          - "0024 — Database environment separation": explanation/adr/0024-database-environments.md
-          - "0025 — Character set and collation convention": explanation/adr/0025-collation-convention.md
+          - "0003 — TiDB Cloud Starter through the HTTP driver": explanation/adr/0003-database-choice.md
+          - "0004 — Book metadata from OpenLibrary and Google Books": explanation/adr/0004-book-metadata-source.md
+          - "0005 — No book covers": explanation/adr/0005-media-cover-storage.md
+          - "0006 — GitHub OAuth in the Worker with a signed session cookie": explanation/adr/0006-authentication-model.md
+          - "0007 — Multi-page app with one mini-SPA per page": explanation/adr/0007-frontend-delivery.md
+          - "0008 — Hono REST JSON API": explanation/adr/0008-http-routing.md
+          - "0009 — Drizzle migrations for schema and data": explanation/adr/0009-schema-migrations.md
+          - "0010 — Vitest in the Workers runtime, Biome and tsc": explanation/adr/0010-testing-strategy.md
+          - "0011 — One separate stores Worker": explanation/adr/0011-stores-worker.md
+          - "0012 — Hourly Cron and Queue price fetching": explanation/adr/0012-scheduled-price-fetching.md
+          - "0013 — In-app alerts only": explanation/adr/0013-alert-delivery.md
+          - "0014 — Pre-loaded authors and deterministic normalization": explanation/adr/0014-data-normalization.md
+          - "0015 — Shared lists as a public subset of wishes": explanation/adr/0015-public-wish-list-sharing.md
+          - "0016 — Ontology with Type and Genre as fields, deeper levels as tags": explanation/adr/0016-ontology-data-model.md
+          - "0017 — One translation table for ontology labels": explanation/adr/0017-ontology-i18n.md
+          - "0018 — Synchronous physical account deletion and JSON export": explanation/adr/0018-data-erasure-and-export.md
+          - "0019 — UI strings in one JSON file per language": explanation/adr/0019-ui-string-i18n.md
+          - "0020 — Workers Logs plus a Logging Worker": explanation/adr/0020-logging-and-monitoring.md
+          - "0021 — Staging and production schemas in one instance": explanation/adr/0021-database-environments.md
   - "Contributor":
-      - contributor/coding.md
-      - contributor/documentation.md
-      - contributor/mermaid-style.md
       - contributor/cloudflare-workers.md
       - contributor/auto-review.md
       - "UX":

@@ -19,7 +19,7 @@ The definitive book list — track books you want, monitor prices across stores,
 | Layer    | Technology                                                             |
 |----------|------------------------------------------------------------------------|
 | Runtime  | [Cloudflare Workers](https://workers.cloudflare.com/)                  |
-| Database | [TiDB Cloud](https://tidbcloud.com/) (MySQL-compatible) via Hyperdrive |
+| Database | [TiDB Cloud](https://tidbcloud.com/) (MySQL-compatible) via the `@tidbcloud/serverless` HTTP driver |
 | ORM      | [Drizzle ORM](https://orm.drizzle.team/)                               |
 | API      | [Hono](https://hono.dev/) — REST with HATEOAS pagination               |
 | Frontend | Multi-page app with [Alpine.js](https://alpinejs.dev/)                 |

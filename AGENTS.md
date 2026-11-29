@@ -1,27 +1,18 @@
 # TomeTrove — Agent instructions
 
-STOP. Before you start, identify which guide applies to your task and read it first.
+STOP. Before you start, find the task below and read the pages it lists. This file only points to them; the rules themselves live in those pages.
 
-- **Working with Cloudflare Workers, KV, R2, D1, Durable Objects, Queues, or the Agents SDK?** Read [Cloudflare Workers](docs/contributor/cloudflare-workers.md) — then retrieve current docs before writing any code.
-- **Writing or editing TypeScript, running builds, tests, or schema migrations?** Read [Coding style](docs/contributor/coding.md) — Biome, method binding (ADR 0012), testing, Drizzle, TiDB serverless driver.
-- **Writing or editing documentation?** Read [Documentation style](docs/contributor/documentation.md) — Diátaxis quadrants, formatting rules, ADR conventions. For Mermaid diagrams, also read [Mermaid diagram style](docs/contributor/mermaid-style.md) — boxes have no fill and no background; border colors only, 2 px max thickness.
-- **Running an automated review before a PR?** Read [Automated review](docs/contributor/auto-review.md) — [Zolletta-MetaSkill](https://metaskill.zolletta.org) for code and documentation review.
-- **Working on UX (maybe with Figma), features, or user journeys?** Read the [feature inventory](docs/contributor/ux/features.md) and [user journeys](docs/contributor/ux/user-journeys/index.md) — all planned features with their UI type, container, and the flows that connect them. The complete UI design export (screenshots, component code, tokens, interaction specs) lives in [`design/`](design/README.md) — start from `design/README.md`.
+| If your task is…                                                                 | Read                                                                                                                                                   |
+|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| any issue: planning, branching, committing, opening a PR, applying a migration   | [Workflow rules](docs/reference/rules/workflow.md)                                                                                                     |
+| writing or testing TypeScript, running Biome or `tsc`                            | [TypeScript rules](docs/reference/rules/typescript.md)                                                                                                 |
+| changing the schema, writing a migration or a query                              | [Database rules](docs/reference/rules/database.md) and the [data model reference](docs/reference/data-model.md)                                        |
+| adding or changing an endpoint                                                   | [API rules](docs/reference/rules/api.md) and the [API endpoints reference](docs/reference/api-endpoints.md)                                            |
+| adding or changing a UI string                                                   | [i18n rules](docs/reference/rules/i18n.md)                                                                                                             |
+| writing or editing documentation, ADRs included                                  | [Documentation rules](docs/reference/rules/documentation.md); for diagrams also the [Mermaid rules](docs/reference/rules/mermaid.md)                   |
+| working with Workers, KV, R2, D1, Durable Objects, Queues or the Agents SDK      | [Cloudflare Workers](docs/contributor/cloudflare-workers.md), then retrieve the current Cloudflare docs before writing code                            |
+| running an automated review before a PR                                          | [Automated review](docs/contributor/auto-review.md)                                                                                                    |
+| UX, Figma, features or user journeys                                             | [Feature inventory](docs/contributor/ux/features.md), [user journeys](docs/contributor/ux/user-journeys/index.md) and [`design/README.md`](design/README.md) |
+| understanding why the architecture is what it is                                 | [Architecture Decision Records](docs/explanation/adr/index.md)                                                                                         |
 
-If your task spans more than one area, read all the relevant guides.
-
-## Just-In-Time (JIT) Planning
-
-TomeTrove follows a Just-In-Time (JIT) planning philosophy for issue implementation:
-
-- **No upfront batch-planning**: Do not write implementation plans for future issues in advance. Architectural insights and runtime lessons from active issues refine downstream tasks. Plan an issue only when work on it begins.
-- **Plan before code**: Before writing code for an issue, formulate a concrete, step-by-step implementation plan detailing the exact files to create or edit, Drizzle/Zod schemas, method signatures, edge cases, and test specifications.
-- **Human review gate**: Obtain human approval on the plan before implementation starts. Attach the approved plan to the GitHub issue or maintain it as a `PLAN-<issue>.md` on the working branch.
-
-## Development & Branch Workflow
-
-- **Branch per issue**: For every issue, create a dedicated feature branch starting from `main` (e.g. `<issue-number>-<slug>`). Never commit or push feature implementation directly to `main`.
-- **Work locally**: Implement and verify all changes locally on the branch using `wrangler dev`, `vitest`, `tsc`, and `biome`.
-- **Pull Request workflow**: Push the branch to GitHub and create a Pull Request against `main` that references the issue (e.g. `Closes #<number>`). Merge to `main` only through approved PRs.
-
-
+If your task spans more than one area, read every page that applies.
